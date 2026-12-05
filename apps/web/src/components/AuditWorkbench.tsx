@@ -18,6 +18,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { StoreAuditReport } from '@/lib/auditor/types';
+import type { ShopifyAdminCatalogReport } from '@/lib/shopify/auth';
 import { CONTACT_EMAIL, PADDLE_CLIENT_TOKEN, PADDLE_PRICE_IDS, PRICING_PLANS, SITE_URL } from '@/lib/site';
 
 declare global {
@@ -42,6 +43,7 @@ const SAMPLE_STORES = ['allbirds.com', 'gymshark.com', 'ridge.com'];
 export function AuditWorkbench() {
   const searchParams = useSearchParams();
   const initialStoreParam = searchParams.get('store') || '';
+  const shopifyConnectedParam = searchParams.get('shopify_connected') || '';
 
   const [storeInput, setStoreInput] = useState(initialStoreParam || 'allbirds.com');
   const [loading, setLoading] = useState(false);
@@ -49,6 +51,12 @@ export function AuditWorkbench() {
   const [report, setReport] = useState<StoreAuditReport | null>(null);
   const [copiedPatch, setCopiedPatch] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+
+  // Shopify Admin GraphQL OAuth Sync
+  const [shopifyDomain, setShopifyDomain] = useState(shopifyConnectedParam || '');
+  const [adminCatalog, setAdminCatalog] = useState<ShopifyAdminCatalogReport | null>(null);
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [adminError, setAdminError] = useState<string | null>(null);
 
   // Founding Onboarding Form
   const [leadEmail, setLeadEmail] = useState('');
@@ -84,12 +92,48 @@ export function AuditWorkbench() {
     }
   }
 
+  async function loadShopifyAdminCatalog() {
+    setAdminLoading(true);
+    setAdminError(null);
+    try {
+      const res = await fetch('/api/shopify/catalog', { cache: 'no-store' });
+      const data = (await res.json()) as { ok?: boolean; error?: string } & Partial<ShopifyAdminCatalogReport>;
+      if (!res.ok || !data.shop) {
+        setAdminError(data.error || 'Could not load Shopify Admin GraphQL catalog.');
+      } else {
+        setAdminCatalog(data as ShopifyAdminCatalogReport);
+        setShopifyDomain(data.shop);
+      }
+    } catch {
+      setAdminError('Network error reading Shopify Admin GraphQL catalog.');
+    } finally {
+      setAdminLoading(false);
+    }
+  }
+
   useEffect(() => {
     if (initialStoreParam) {
       setStoreInput(initialStoreParam);
       void runAudit(initialStoreParam);
     }
   }, [initialStoreParam]);
+
+  useEffect(() => {
+    if (shopifyConnectedParam) {
+      setShopifyDomain(shopifyConnectedParam);
+      void loadShopifyAdminCatalog();
+    }
+  }, [shopifyConnectedParam]);
+
+  function handleShopifyInstallSubmit(e: FormEvent) {
+    e.preventDefault();
+    const cleaned = shopifyDomain.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0];
+    if (!cleaned) {
+      setAdminError('Enter your store domain, e.g. cartspec-dev.myshopify.com.');
+      return;
+    }
+    window.location.href = `/api/shopify/install?shop=${encodeURIComponent(cleaned)}`;
+  }
 
   function handleAuditSubmit(e: FormEvent) {
     e.preventDefault();
@@ -529,6 +573,128 @@ export function AuditWorkbench() {
               )}
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* Shopify Admin GraphQL OAuth Sync */}
+      <section id="shopify-admin" className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="rounded-2xl border border-zinc-800 bg-surface p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                Direct Shopify Admin GraphQL Sync &bull; OAuth 2.0
+              </span>
+              <h2 className="mt-1 text-xl font-bold text-white sm:text-2xl">
+                Connect Your Shopify Store for Deep Metafield &amp; SKU Inspection
+              </h2>
+              <p className="mt-1 text-xs text-zinc-400">
+                Inspects private Shopify metafields, draft SKUs, and variant GTIN gaps directly via Admin GraphQL — read/write scoped cleanly per store.
+              </p>
+            </div>
+            {adminCatalog && (
+              <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-300">
+                Connected: {adminCatalog.shop}
+              </span>
+            )}
+          </div>
+
+          <form onSubmit={handleShopifyInstallSubmit} className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <input
+              type="text"
+              value={shopifyDomain}
+              onChange={(e) => setShopifyDomain(e.target.value)}
+              placeholder="your-store.myshopify.com"
+              aria-label="Shopify myshopify.com domain"
+              className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 font-mono text-sm text-white placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-2.5 text-xs font-bold text-emerald-950 transition hover:bg-emerald-400"
+            >
+              Connect Shopify Store (OAuth)
+            </button>
+            {adminCatalog && (
+              <button
+                type="button"
+                onClick={() => void loadShopifyAdminCatalog()}
+                disabled={adminLoading}
+                className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-zinc-200 hover:border-emerald-500/60"
+              >
+                {adminLoading ? 'Refreshing...' : 'Refresh GraphQL Scan'}
+              </button>
+            )}
+          </form>
+
+          {adminLoading && !adminCatalog && (
+            <div className="mt-4 flex items-center gap-2 text-xs text-zinc-400">
+              <Loader2 className="h-4 w-4 animate-spin text-emerald-400" />
+              Loading live Admin GraphQL catalog diagnostics...
+            </div>
+          )}
+
+          {adminError && (
+            <div className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-200">
+              {adminError}
+            </div>
+          )}
+
+          {adminCatalog && (
+            <div className="mt-6 space-y-5">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3.5">
+                  <div className="text-[11px] text-zinc-400">Sampled Admin SKUs</div>
+                  <div className="mt-1 text-xl font-bold text-white">{adminCatalog.sampledProducts}</div>
+                </div>
+                <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3.5">
+                  <div className="text-[11px] text-zinc-400">Missing Barcodes</div>
+                  <div className="mt-1 text-xl font-bold text-amber-300">
+                    {adminCatalog.summary.missingBarcodeProducts}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3.5">
+                  <div className="text-[11px] text-zinc-400">Zero Metafields</div>
+                  <div className="mt-1 text-xl font-bold text-amber-300">
+                    {adminCatalog.summary.zeroMetafieldsProducts}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-3.5">
+                  <div className="text-[11px] text-zinc-400">Avg Attribute Score</div>
+                  <div className="mt-1 text-xl font-bold text-emerald-400">
+                    {adminCatalog.summary.averageAttributeScore}%
+                  </div>
+                </div>
+              </div>
+
+              {adminCatalog.products.length > 0 && (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-zinc-800 text-zinc-400">
+                      <tr>
+                        <th className="py-2 pr-4 font-medium">Product</th>
+                        <th className="py-2 pr-4 font-medium">Status</th>
+                        <th className="py-2 pr-4 font-medium">Metafields</th>
+                        <th className="py-2 pr-4 font-medium">Missing Fields</th>
+                        <th className="py-2 text-right font-medium">Score</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-800/70">
+                      {adminCatalog.products.slice(0, 12).map((item) => (
+                        <tr key={item.id} className="text-zinc-200">
+                          <td className="py-2.5 pr-4 font-medium text-white">{item.title}</td>
+                          <td className="py-2.5 pr-4 font-mono text-[11px] text-zinc-400">{item.status}</td>
+                          <td className="py-2.5 pr-4 font-mono text-[11px] text-zinc-300">{item.metafieldCount}</td>
+                          <td className="py-2.5 pr-4 font-mono text-[11px] text-amber-300">
+                            {item.missingFields.join(', ') || 'Complete'}
+                          </td>
+                          <td className="py-2.5 text-right font-mono font-bold text-white">{item.completenessPct}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

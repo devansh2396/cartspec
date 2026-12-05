@@ -1,0 +1,336 @@
+import crypto from 'node:crypto';
+
+export interface ShopifySessionPayload {
+  shop: string;
+  accessToken: string;
+  scope: string;
+  connectedAt: number;
+}
+
+export interface ShopifyAdminVariant {
+  id: string;
+  sku: string;
+  barcode: string;
+  price: string;
+  inventoryQuantity: number | null;
+}
+
+export interface ShopifyAdminProductGap {
+  id: string;
+  handle: string;
+  title: string;
+  vendor: string;
+  productType: string;
+  status: string;
+  descriptionChars: number;
+  metafieldCount: number;
+  metafieldKeys: string[];
+  variantCount: number;
+  missingBarcodeVariants: number;
+  missingSkuVariants: number;
+  completenessPct: number;
+  missingFields: string[];
+}
+
+export interface ShopifyAdminCatalogReport {
+  shop: string;
+  auditedAt: string;
+  sampledProducts: number;
+  summary: {
+    activeCount: number;
+    draftOrArchivedCount: number;
+    missingBarcodeProducts: number;
+    missingSkuProducts: number;
+    thinDescriptions: number;
+    zeroMetafieldsProducts: number;
+    averageAttributeScore: number;
+  };
+  products: ShopifyAdminProductGap[];
+}
+
+export function getShopifyConfig() {
+  const apiKey = (process.env.SHOPIFY_API_KEY || '').trim();
+  const apiSecret = (process.env.SHOPIFY_API_SECRET || '').trim();
+  const scopes = (
+    process.env.SHOPIFY_SCOPES ||
+    'read_products,write_products,read_themes,read_metaobject_definitions,write_metaobject_definitions,read_metaobjects,write_metaobjects'
+  ).trim();
+  const appUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : 'https://cartspec.vespori.com')
+  ).replace(/\/+$/, '');
+  return { apiKey, apiSecret, scopes, appUrl };
+}
+
+export function normalizeShopDomain(rawInput: string | null | undefined): string | null {
+  if (!rawInput) return null;
+  let value = rawInput.trim().toLowerCase();
+  value = value.replace(/^https?:\/\//, '').split('/')[0].split('?')[0].split('#')[0];
+  if (!value.includes('.') && /^[a-z0-9][a-z0-9-]{1,60}$/.test(value)) {
+    value = `${value}.myshopify.com`;
+  }
+  if (!/^[a-z0-9][a-z0-9-]{0,61}\.myshopify\.com$/.test(value)) {
+    return null;
+  }
+  return value;
+}
+
+export function verifyShopifyHmac(searchParams: URLSearchParams, secret: string): boolean {
+  const hmac = (searchParams.get('hmac') || '').trim().toLowerCase();
+  if (!secret || !/^[a-f0-9]{64}$/.test(hmac)) return false;
+
+  const entries: Array<[string, string]> = [];
+  for (const [key, val] of searchParams.entries()) {
+    if (key === 'hmac' || key === 'signature') continue;
+    entries.push([key, val]);
+  }
+  entries.sort(([a], [b]) => a.localeCompare(b));
+  const message = entries.map(([k, v]) => `${k}=${v}`).join('&');
+
+  const expectedHex = crypto.createHmac('sha256', secret).update(message, 'utf8').digest('hex');
+  const providedBuf = Buffer.from(hmac, 'hex');
+  const expectedBuf = Buffer.from(expectedHex, 'hex');
+  return providedBuf.length === expectedBuf.length && crypto.timingSafeEqual(providedBuf, expectedBuf);
+}
+
+export function signOAuthState(shop: string, nonce: string, secret: string): string {
+  const payload = `${shop}:${nonce}`;
+  const sig = crypto.createHmac('sha256', secret).update(payload, 'utf8').digest('hex');
+  return `${nonce}.${sig}`;
+}
+
+export function verifySignedOAuthState(shop: string, stateValue: string | null, secret: string): boolean {
+  if (!stateValue || !secret) return false;
+  const parts = stateValue.split('.');
+  if (parts.length !== 2) return false;
+  const [nonce, sigHex] = parts;
+  if (!nonce || !/^[a-f0-9]{64}$/.test(sigHex)) return false;
+  const expectedHex = crypto.createHmac('sha256', secret).update(`${shop}:${nonce}`, 'utf8').digest('hex');
+  const a = Buffer.from(sigHex, 'hex');
+  const b = Buffer.from(expectedHex, 'hex');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function deriveAesKey(secret: string): Buffer {
+  return crypto.createHash('sha256').update(secret, 'utf8').digest();
+}
+
+export function encryptSessionCookie(payload: ShopifySessionPayload, secret: string): string {
+  const iv = crypto.randomBytes(12);
+  const key = deriveAesKey(secret);
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const plaintext = JSON.stringify(payload);
+  const encrypted = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+  const tag = cipher.getAuthTag();
+  return [iv.toString('base64url'), tag.toString('base64url'), encrypted.toString('base64url')].join('.');
+}
+
+export function decryptSessionCookie(token: string | undefined, secret: string): ShopifySessionPayload | null {
+  if (!token || !secret) return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  try {
+    const iv = Buffer.from(parts[0], 'base64url');
+    const tag = Buffer.from(parts[1], 'base64url');
+    const ciphertext = Buffer.from(parts[2], 'base64url');
+    const decipher = crypto.createDecipheriv('aes-256-gcm', deriveAesKey(secret), iv);
+    decipher.setAuthTag(tag);
+    const decrypted = Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8');
+    const parsed = JSON.parse(decrypted) as ShopifySessionPayload;
+    if (!parsed.shop || !parsed.accessToken) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export async function exchangeCodeForToken(shop: string, code: string): Promise<{ accessToken: string; scope: string }> {
+  const { apiKey, apiSecret } = getShopifyConfig();
+  if (!apiKey || !apiSecret) {
+    throw new Error('Shopify API credentials are not configured on the server.');
+  }
+
+  const res = await fetch(`https://${shop}/admin/oauth/access_token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({
+      client_id: apiKey,
+      client_secret: apiSecret,
+      code,
+    }),
+    cache: 'no-store',
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`Shopify token exchange failed (${res.status}): ${body.slice(0, 160)}`);
+  }
+
+  const json = (await res.json()) as { access_token?: string; scope?: string };
+  if (!json.access_token) {
+    throw new Error('Shopify did not return an access_token.');
+  }
+  return {
+    accessToken: json.access_token,
+    scope: json.scope || '',
+  };
+}
+
+const ADMIN_PRODUCTS_QUERY = `#graphql
+query CartSpecAdminCatalog($first: Int!) {
+  products(first: $first, sortKey: UPDATED_AT, reverse: true) {
+    nodes {
+      id
+      handle
+      title
+      vendor
+      productType
+      status
+      description
+      metafields(first: 10) {
+        nodes {
+          namespace
+          key
+        }
+      }
+      variants(first: 10) {
+        nodes {
+          id
+          sku
+          barcode
+          price
+          inventoryQuantity
+        }
+      }
+    }
+  }
+}
+`;
+
+export async function fetchShopifyAdminCatalog(shop: string, accessToken: string): Promise<ShopifyAdminCatalogReport> {
+  const res = await fetch(`https://${shop}/admin/api/2025-10/graphql.json`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Shopify-Access-Token': accessToken,
+    },
+    body: JSON.stringify({
+      query: ADMIN_PRODUCTS_QUERY,
+      variables: { first: 25 },
+    }),
+    cache: 'no-store',
+  });
+
+  if (!res.ok) {
+    const txt = await res.text().catch(() => '');
+    throw new Error(`Shopify Admin GraphQL error (${res.status}): ${txt.slice(0, 200)}`);
+  }
+
+  const payload = (await res.json()) as {
+    errors?: Array<{ message: string }>;
+    data?: {
+      products?: {
+        nodes?: Array<{
+          id: string;
+          handle: string;
+          title: string;
+          vendor: string;
+          productType: string;
+          status: string;
+          description: string;
+          metafields?: { nodes?: Array<{ namespace: string; key: string }> };
+          variants?: { nodes?: Array<ShopifyAdminVariant> };
+        }>;
+      };
+    };
+  };
+
+  if (payload.errors?.length) {
+    throw new Error(payload.errors.map((e) => e.message).join('; '));
+  }
+
+  const nodes = payload.data?.products?.nodes || [];
+  let activeCount = 0;
+  let draftOrArchivedCount = 0;
+  let missingBarcodeProducts = 0;
+  let missingSkuProducts = 0;
+  let thinDescriptions = 0;
+  let zeroMetafieldsProducts = 0;
+  let scoreTotal = 0;
+
+  const products: ShopifyAdminProductGap[] = nodes.map((node) => {
+    if (node.status === 'ACTIVE') activeCount += 1;
+    else draftOrArchivedCount += 1;
+
+    const descChars = (node.description || '').trim().length;
+    const metafieldNodes = node.metafields?.nodes || [];
+    const variants = node.variants?.nodes || [];
+    const missingBarcodeVariants = variants.filter((v) => !(v.barcode || '').trim()).length;
+    const missingSkuVariants = variants.filter((v) => !(v.sku || '').trim()).length;
+
+    const missingFields: string[] = [];
+    if (descChars < 120) {
+      thinDescriptions += 1;
+      missingFields.push('rich_description');
+    }
+    if (!node.productType?.trim()) missingFields.push('product_type');
+    if (variants.length > 0 && missingBarcodeVariants > 0) {
+      missingBarcodeProducts += 1;
+      missingFields.push('gtin_barcode');
+    }
+    if (variants.length > 0 && missingSkuVariants > 0) {
+      missingSkuProducts += 1;
+      missingFields.push('sku');
+    }
+    if (metafieldNodes.length === 0) {
+      zeroMetafieldsProducts += 1;
+      missingFields.push('metafields');
+    }
+
+    const checks = [
+      descChars >= 120,
+      Boolean(node.productType?.trim()),
+      Boolean(node.vendor?.trim()),
+      variants.length === 0 || missingBarcodeVariants === 0,
+      variants.length === 0 || missingSkuVariants === 0,
+      metafieldNodes.length > 0,
+    ];
+    const completenessPct = Math.round((checks.filter(Boolean).length / checks.length) * 100);
+    scoreTotal += completenessPct;
+
+    return {
+      id: node.id,
+      handle: node.handle,
+      title: node.title,
+      vendor: node.vendor || '',
+      productType: node.productType || '',
+      status: node.status,
+      descriptionChars: descChars,
+      metafieldCount: metafieldNodes.length,
+      metafieldKeys: metafieldNodes.map((m) => `${m.namespace}.${m.key}`),
+      variantCount: variants.length,
+      missingBarcodeVariants,
+      missingSkuVariants,
+      completenessPct,
+      missingFields,
+    };
+  });
+
+  return {
+    shop,
+    auditedAt: new Date().toISOString(),
+    sampledProducts: products.length,
+    summary: {
+      activeCount,
+      draftOrArchivedCount,
+      missingBarcodeProducts,
+      missingSkuProducts,
+      thinDescriptions,
+      zeroMetafieldsProducts,
+      averageAttributeScore: products.length ? Math.round(scoreTotal / products.length) : 0,
+    },
+    products,
+  };
+}
