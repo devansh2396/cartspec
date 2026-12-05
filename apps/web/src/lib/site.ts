@@ -7,6 +7,11 @@ export const SITE_URL = (
 
 export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@vespori.com';
 export const INDEXNOW_KEY = '8f2a9c4e1b7d4039a5c6e2f8b1d4a7c9';
+export const PADDLE_CLIENT_TOKEN = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || '';
+export const PADDLE_PRICE_IDS = {
+  pro: process.env.NEXT_PUBLIC_PADDLE_PRO_PRICE_ID || '',
+  scale: process.env.NEXT_PUBLIC_PADDLE_SCALE_PRICE_ID || '',
+} as const;
 
 export const PRICING_PLANS = [
   {

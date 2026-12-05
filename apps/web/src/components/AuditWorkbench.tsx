@@ -18,7 +18,24 @@ import {
   Sparkles,
 } from 'lucide-react';
 import type { StoreAuditReport } from '@/lib/auditor/types';
-import { CONTACT_EMAIL, PRICING_PLANS } from '@/lib/site';
+import { CONTACT_EMAIL, PADDLE_CLIENT_TOKEN, PADDLE_PRICE_IDS, PRICING_PLANS, SITE_URL } from '@/lib/site';
+
+declare global {
+  interface Window {
+    Paddle?: {
+      Initialize: (opts: { token: string }) => void;
+      Checkout: {
+        open: (opts: {
+          items: Array<{ priceId: string; quantity: number }>;
+          customer?: { email?: string };
+          customData?: Record<string, string>;
+          settings?: { displayMode?: 'overlay' | 'inline'; theme?: 'dark' | 'light'; successUrl?: string };
+        }) => void;
+      };
+    };
+    __cartspecPaddleInit?: boolean;
+  }
+}
 
 const SAMPLE_STORES = ['allbirds.com', 'gymshark.com', 'ridge.com'];
 
@@ -462,19 +479,54 @@ export function AuditWorkbench() {
                 </ul>
               </div>
 
-              <a
-                href={plan.id === 'free' ? '#auditor' : '#founding-sync'}
-                onClick={() => {
-                  if (plan.id !== 'free') setLeadPlan(plan.id);
-                }}
-                className={`mt-7 block w-full rounded-xl px-4 py-2.5 text-center text-xs font-bold transition ${
-                  plan.recommended
-                    ? 'bg-emerald-500 text-emerald-950 hover:bg-emerald-400'
-                    : 'border border-zinc-700 bg-zinc-900 text-white hover:border-emerald-500/60'
-                }`}
-              >
-                {plan.ctaLabel}
-              </a>
+              {plan.id === 'free' ? (
+                <a
+                  href="#auditor"
+                  className="mt-7 block w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-center text-xs font-bold text-white transition hover:border-emerald-500/60"
+                >
+                  {plan.ctaLabel}
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLeadPlan(plan.id);
+                    const priceId = plan.id === 'pro' ? PADDLE_PRICE_IDS.pro : PADDLE_PRICE_IDS.scale;
+                    if (typeof window !== 'undefined' && window.Paddle && PADDLE_CLIENT_TOKEN && priceId) {
+                      try {
+                        if (!window.__cartspecPaddleInit) {
+                          window.Paddle.Initialize({ token: PADDLE_CLIENT_TOKEN });
+                          window.__cartspecPaddleInit = true;
+                        }
+                        window.Paddle.Checkout.open({
+                          items: [{ priceId, quantity: 1 }],
+                          ...(leadEmail.trim() ? { customer: { email: leadEmail.trim() } } : {}),
+                          customData: {
+                            plan: plan.id,
+                            storeDomain: report?.domain || leadStoreUrl || '',
+                          },
+                          settings: {
+                            displayMode: 'overlay',
+                            theme: 'dark',
+                            successUrl: `${SITE_URL}/?checkout=success`,
+                          },
+                        });
+                        return;
+                      } catch {
+                        // Fall through to concierge founding form if domain review is still pending
+                      }
+                    }
+                    document.getElementById('founding-sync')?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className={`mt-7 block w-full rounded-xl px-4 py-2.5 text-center text-xs font-bold transition ${
+                    plan.recommended
+                      ? 'bg-emerald-500 text-emerald-950 hover:bg-emerald-400'
+                      : 'border border-zinc-700 bg-zinc-900 text-white hover:border-emerald-500/60'
+                  }`}
+                >
+                  {plan.ctaLabel}
+                </button>
+              )}
             </div>
           ))}
         </div>
