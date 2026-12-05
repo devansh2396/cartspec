@@ -1,0 +1,101 @@
+{% comment %}
+  CartSpec 1-Toggle Theme App Embed:
+  Outputs MerchantReturnPolicy & OfferShippingDetails Schema.org JSON-LD without manual Liquid edits.
+{% endcomment %}
+{% if request.page_type == 'product' or request.page_type == 'index' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "MerchantReturnPolicy",
+      "@id": "{{ shop.url }}/#cartspec-return-policy",
+      "applicableCountry": {{ block.settings.country_code | default: 'US' | json }},
+      "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+      "merchantReturnDays": {{ block.settings.return_days | default: 30 }},
+      "returnMethod": "https://schema.org/ReturnByMail",
+      "returnFees": "{% if block.settings.free_returns %}https://schema.org/FreeReturn{% else %}https://schema.org/ReturnShippingFees{% endif %}"
+    },
+    {
+      "@type": "OfferShippingDetails",
+      "@id": "{{ shop.url }}/#cartspec-shipping",
+      "shippingRate": {
+        "@type": "MonetaryAmount",
+        "value": {{ block.settings.shipping_rate_usd | default: '0.00' | json }},
+        "currency": {{ cart.currency.iso_code | default: 'USD' | json }}
+      },
+      "shippingDestination": {
+        "@type": "DefinedRegion",
+        "addressCountry": {{ block.settings.country_code | default: 'US' | json }}
+      },
+      "deliveryTime": {
+        "@type": "ShippingDeliveryTime",
+        "handlingTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 0,
+          "maxValue": {{ block.settings.handling_max_days | default: 2 }},
+          "unitCode": "DAY"
+        },
+        "transitTime": {
+          "@type": "QuantitativeValue",
+          "minValue": {{ block.settings.transit_min_days | default: 2 }},
+          "maxValue": {{ block.settings.transit_max_days | default: 5 }},
+          "unitCode": "DAY"
+        }
+      }
+    }
+  ]
+}
+</script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "CartSpec Policy Schema",
+  "target": "head",
+  "settings": [
+    {
+      "type": "text",
+      "id": "country_code",
+      "label": "Applicable Country (ISO 2-letter)",
+      "default": "US"
+    },
+    {
+      "type": "number",
+      "id": "return_days",
+      "label": "Return Window (Days)",
+      "default": 30
+    },
+    {
+      "type": "checkbox",
+      "id": "free_returns",
+      "label": "Free Returns",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "shipping_rate_usd",
+      "label": "Standard Shipping Rate",
+      "default": "0.00"
+    },
+    {
+      "type": "number",
+      "id": "handling_max_days",
+      "label": "Max Handling Days",
+      "default": 2
+    },
+    {
+      "type": "number",
+      "id": "transit_min_days",
+      "label": "Min Transit Days",
+      "default": 2
+    },
+    {
+      "type": "number",
+      "id": "transit_max_days",
+      "label": "Max Transit Days",
+      "default": 5
+    }
+  ]
+}
+{% endschema %}

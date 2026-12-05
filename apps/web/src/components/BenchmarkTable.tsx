@@ -103,7 +103,9 @@ export function BenchmarkTable({ brands }: { brands: BenchmarkBrandRow[] }) {
             {filtered.map((row) => (
               <tr key={row.domain} className="hover:bg-zinc-900/40">
                 <td className="px-4 py-3">
-                  <div className="font-semibold text-white">{row.brand}</div>
+                  <Link href={`/audit/${encodeURIComponent(row.domain)}`} className="font-semibold text-white hover:text-emerald-300">
+                    {row.brand}
+                  </Link>
                   <div className="font-mono text-[11px] text-zinc-500">
                     {row.domain} &middot; {row.platform}
                   </div>

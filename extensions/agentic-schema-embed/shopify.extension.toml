@@ -1,0 +1,7 @@
+api_version = "2025-10"
+
+[[extensions]]
+type = "theme"
+name = "CartSpec Agentic Schema Embed"
+handle = "agentic-schema-embed"
+uid = "cartspec-agentic-schema-embed-v1"

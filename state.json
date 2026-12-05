@@ -9,7 +9,7 @@
   "custom_domain": "cartspec.vespori.com",
   "github_repo": "https://github.com/devansh2396/cartspec",
   "vercel_project_id": "prj_MPIv5jcLQrwwnlfhmPtyaeGLtUCO",
-  "vercel_deployment_commit": "3eeb4b3",
+  "vercel_deployment_commit": "d9c4324",
   "indexnow_submitted": true,
   "gsc_sitemap_submitted": true,
   "paddle_website_approval": "in_review",
@@ -25,6 +25,13 @@
   "shopify_dev_store_id": "105035235693",
   "shopify_client_secret_pending": false,
   "shopify_oauth_verified_on_dev_store": true,
+  "shopify_writeback_verified": true,
+  "benchmark_brands_audited": 52,
+  "benchmark_shopify_brands": 45,
+  "benchmark_avg_score": 64,
+  "guides_published": 3,
+  "x_benchmark_post_url": "https://x.com/shipcraftlabs/status/2129165545882939709",
+  "linkedin_benchmark_post_url": "https://www.linkedin.com/feed/update/urn:li:share:7534932343694725120/",
   "branded_email": "hello@vespori.com",
   "indexnow_key": "8f2a9c4e1b7d4039a5c6e2f8b1d4a7c9",
   "pricing": {
@@ -36,5 +43,5 @@
   },
   "capital_spent_usd": 0,
   "validation_gate_date": "2026-12-12",
-  "last_updated": "2026-12-05T10:21:45.000Z"
+  "last_updated": "2026-12-05T10:58:50.000Z"
 }

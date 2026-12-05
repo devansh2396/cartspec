@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import benchmarkData from '@/data/benchmark_2026_12.json';
 import { GUIDES } from '@/lib/guides';
 import { SITE_URL } from '@/lib/site';
 
@@ -13,6 +14,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: 'monthly' as const,
       priority: 0.8,
+    })),
+    ...benchmarkData.brands.map((b) => ({
+      url: `${SITE_URL}/audit/${b.domain}`,
+      lastModified: now,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
     })),
     { url: `${SITE_URL}/terms`, lastModified: now, changeFrequency: 'monthly', priority: 0.4 },
     { url: `${SITE_URL}/privacy`, lastModified: now, changeFrequency: 'monthly', priority: 0.4 },
