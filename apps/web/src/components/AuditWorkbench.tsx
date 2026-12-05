@@ -56,6 +56,8 @@ export function AuditWorkbench() {
   const [shopifyDomain, setShopifyDomain] = useState(shopifyConnectedParam || '');
   const [adminCatalog, setAdminCatalog] = useState<ShopifyAdminCatalogReport | null>(null);
   const [adminLoading, setAdminLoading] = useState(false);
+  const [adminMutating, setAdminMutating] = useState(false);
+  const [adminActionMsg, setAdminActionMsg] = useState<string | null>(null);
   const [adminError, setAdminError] = useState<string | null>(null);
 
   // Founding Onboarding Form
@@ -133,6 +135,47 @@ export function AuditWorkbench() {
       return;
     }
     window.location.href = `/api/shopify/install?shop=${encodeURIComponent(cleaned)}`;
+  }
+
+  async function handleShopifyEnrich(action: 'apply' | 'rollback') {
+    setAdminMutating(true);
+    setAdminError(null);
+    setAdminActionMsg(null);
+    try {
+      const res = await fetch('/api/shopify/enrich', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        action?: string;
+        writtenCount?: number;
+        deletedCount?: number;
+        userErrors?: string[];
+        catalog?: ShopifyAdminCatalogReport;
+        error?: string;
+      };
+      if (!res.ok || !json.ok || !json.catalog) {
+        setAdminError(json.error || `Could not ${action} cartspec metafields.`);
+        return;
+      }
+      setAdminCatalog(json.catalog);
+      if (action === 'apply') {
+        setAdminActionMsg(
+          `Wrote ${json.writtenCount ?? 0} reversible cartspec.* metafields across ${json.catalog.summary.cartspecEnrichedProducts} Shopify Admin SKUs.`,
+        );
+      } else {
+        setAdminActionMsg(`Rolled back and deleted ${json.deletedCount ?? 0} cartspec.* metafields cleanly.`);
+      }
+      if (json.userErrors?.length) {
+        setAdminError(json.userErrors.join('; '));
+      }
+    } catch {
+      setAdminError(`Network error running Shopify ${action}.`);
+    } finally {
+      setAdminMutating(false);
+    }
   }
 
   function handleAuditSubmit(e: FormEvent) {
@@ -309,6 +352,70 @@ export function AuditWorkbench() {
                   );
                 })}
               </div>
+            </div>
+
+            {/* AI Shopping Agent Machine View Comparison */}
+            <div className="rounded-2xl border border-zinc-800 bg-surface p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
+                    What AI Shopping Agents Extract From <span className="text-white">{report.domain}</span> Today
+                  </h3>
+                  <p className="mt-1 text-xs text-zinc-400">
+                    Side-by-side comparison of raw live structured signals vs. agent-ready output using CartSpec patches.
+                  </p>
+                </div>
+                <span className="rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-1 font-mono text-[10px] text-zinc-300">
+                  Live Storefront Simulation
+                </span>
+              </div>
+
+              {(() => {
+                const topItem = report.catalog.items[0];
+                const blockedSearchBots = report.robots.bots.filter((b) => b.status === 'blocked').map((b) => b.agent);
+                const rawFacts = {
+                  crawler_access:
+                    blockedSearchBots.length === 0 ? 'ALLOWED (OAI-SearchBot, PerplexityBot)' : `BLOCKED (${blockedSearchBots.join(', ')})`,
+                  return_policy_jsonld: report.jsonLd.hasReturnPolicy ? 'VERIFIED' : 'UNKNOWN (Missing MerchantReturnPolicy)',
+                  shipping_sla_jsonld: report.jsonLd.hasShippingDetails ? 'VERIFIED' : 'UNKNOWN (Missing OfferShippingDetails)',
+                  sample_sku: topItem ? topItem.title : report.domain,
+                  sample_gtin: report.jsonLd.hasGtinOrSku ? 'PRESENT' : 'MISSING ON SAMPLED VARIANTS',
+                  extracted_materials:
+                    topItem?.detectedMaterials.length ? topItem.detectedMaterials.join(', ') : 'UNSTRUCTURED IN PROSE',
+                };
+                const enrichedFacts = {
+                  crawler_access: 'ALLOWED (/products/, /collections/; /checkout disallowed)',
+                  return_policy_jsonld: 'VERIFIED (30-Day Free Return Schema.org Liquid)',
+                  shipping_sla_jsonld: 'VERIFIED (Handling + Transit Window Liquid)',
+                  sample_sku: topItem ? topItem.title : report.domain,
+                  cartspec_agent_summary:
+                    topItem?.suggestedAgenticSummary ||
+                    `Structured specs & verified policy schema published on ${report.domain}`,
+                  extracted_materials:
+                    topItem?.detectedMaterials.length ? topItem.detectedMaterials.join(', ') : 'Extracted cleanly via CartSpec rules',
+                };
+
+                return (
+                  <div className="mt-4 grid gap-4 md:grid-cols-2">
+                    <div className="rounded-xl border border-amber-500/30 bg-zinc-950 p-4">
+                      <div className="font-mono text-[11px] font-bold uppercase text-amber-300">
+                        Raw Agent View Today
+                      </div>
+                      <pre className="mt-2.5 overflow-x-auto font-mono text-[11px] leading-relaxed text-zinc-300">
+                        {JSON.stringify(rawFacts, null, 2)}
+                      </pre>
+                    </div>
+                    <div className="rounded-xl border border-emerald-500/40 bg-zinc-950 p-4">
+                      <div className="font-mono text-[11px] font-bold uppercase text-emerald-300">
+                        Enriched With CartSpec
+                      </div>
+                      <pre className="mt-2.5 overflow-x-auto font-mono text-[11px] leading-relaxed text-emerald-100">
+                        {JSON.stringify(enrichedFacts, null, 2)}
+                      </pre>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
 
             {/* Prioritized Fixes & AI Bot Matrix */}
@@ -665,6 +772,35 @@ export function AuditWorkbench() {
                 </div>
               </div>
 
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  disabled={adminMutating}
+                  onClick={() => void handleShopifyEnrich('apply')}
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-emerald-950 transition hover:bg-emerald-400 disabled:opacity-60"
+                >
+                  {adminMutating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                  Apply Safe cartspec.* Metafields (1-Click)
+                </button>
+                <button
+                  type="button"
+                  disabled={adminMutating || adminCatalog.summary.cartspecEnrichedProducts === 0}
+                  onClick={() => void handleShopifyEnrich('rollback')}
+                  className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:border-red-500/60 hover:text-red-200 disabled:opacity-40"
+                >
+                  Undo / Rollback cartspec.* ({adminCatalog.summary.cartspecEnrichedProducts} SKUs)
+                </button>
+                <span className="font-mono text-[11px] text-zinc-400">
+                  {adminCatalog.summary.cartspecEnrichedProducts} / {adminCatalog.sampledProducts} SKUs enriched safely
+                </span>
+              </div>
+
+              {adminActionMsg && (
+                <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
+                  {adminActionMsg}
+                </div>
+              )}
+
               {adminCatalog.products.length > 0 && (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
@@ -673,7 +809,7 @@ export function AuditWorkbench() {
                         <th className="py-2 pr-4 font-medium">Product</th>
                         <th className="py-2 pr-4 font-medium">Status</th>
                         <th className="py-2 pr-4 font-medium">Metafields</th>
-                        <th className="py-2 pr-4 font-medium">Missing Fields</th>
+                        <th className="py-2 pr-4 font-medium">Before -&gt; Proposed cartspec.* Diff</th>
                         <th className="py-2 text-right font-medium">Score</th>
                       </tr>
                     </thead>
@@ -682,9 +818,21 @@ export function AuditWorkbench() {
                         <tr key={item.id} className="text-zinc-200">
                           <td className="py-2.5 pr-4 font-medium text-white">{item.title}</td>
                           <td className="py-2.5 pr-4 font-mono text-[11px] text-zinc-400">{item.status}</td>
-                          <td className="py-2.5 pr-4 font-mono text-[11px] text-zinc-300">{item.metafieldCount}</td>
-                          <td className="py-2.5 pr-4 font-mono text-[11px] text-amber-300">
-                            {item.missingFields.join(', ') || 'Complete'}
+                          <td className="py-2.5 pr-4 font-mono text-[11px] text-zinc-300">
+                            {item.metafieldCount}
+                            {item.cartspecMetafields.length > 0 && (
+                              <span className="ml-1.5 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
+                                +{item.cartspecMetafields.length} cartspec
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2.5 pr-4 font-mono text-[11px]">
+                            <div className="text-amber-300">{item.missingFields.join(', ') || 'Complete'}</div>
+                            {item.proposedMetafields.length > 0 && (
+                              <div className="mt-0.5 text-emerald-300/90">
+                                {item.proposedMetafields.map((pm) => pm.key).join(', ')}
+                              </div>
+                            )}
                           </td>
                           <td className="py-2.5 text-right font-mono font-bold text-white">{item.completenessPct}%</td>
                         </tr>

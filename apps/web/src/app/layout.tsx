@@ -76,18 +76,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 UCP / ACP Ready
               </span>
             </Link>
-            <nav className="flex items-center gap-5 text-xs font-medium text-zinc-400">
-              <a href="#auditor" className="transition hover:text-white">
+            <nav className="flex items-center gap-4 text-xs font-medium text-zinc-400 sm:gap-5">
+              <a href="/#auditor" className="transition hover:text-white">
                 Live Auditor
               </a>
-              <a href="#pricing" className="transition hover:text-white">
+              <Link href="/benchmark" className="transition hover:text-white">
+                Benchmark
+              </Link>
+              <Link href="/guides" className="hidden transition hover:text-white sm:inline">
+                Guides
+              </Link>
+              <a href="/#pricing" className="hidden transition hover:text-white sm:inline">
                 Pricing
               </a>
               <a
-                href="#founding-sync"
+                href="/#shopify-admin"
                 className="rounded-lg bg-emerald-500 px-3 py-1.5 font-semibold text-emerald-950 transition hover:bg-emerald-400"
               >
-                Enrich My Store
+                Connect Shopify
               </a>
             </nav>
           </div>
@@ -105,6 +111,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <p className="mt-1 font-mono text-emerald-400">{CONTACT_EMAIL}</p>
             </div>
             <div className="flex flex-wrap gap-5">
+              <Link href="/benchmark" className="hover:text-white">
+                Benchmark
+              </Link>
+              <Link href="/guides" className="hover:text-white">
+                Guides
+              </Link>
               <Link href="/terms" className="hover:text-white">
                 Terms
               </Link>

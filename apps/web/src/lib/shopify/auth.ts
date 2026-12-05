@@ -17,6 +17,19 @@ export interface ShopifyAdminVariant {
   inventoryQuantity: number | null;
 }
 
+export interface ProposedCartSpecMetafield {
+  namespace: 'cartspec';
+  key: 'agent_summary' | 'detected_materials' | 'use_cases' | 'readiness_flags';
+  type: 'single_line_text_field';
+  value: string;
+}
+
+export interface ExistingCartSpecMetafield {
+  namespace: string;
+  key: string;
+  value: string;
+}
+
 export interface ShopifyAdminProductGap {
   id: string;
   handle: string;
@@ -27,6 +40,8 @@ export interface ShopifyAdminProductGap {
   descriptionChars: number;
   metafieldCount: number;
   metafieldKeys: string[];
+  cartspecMetafields: ExistingCartSpecMetafield[];
+  proposedMetafields: ProposedCartSpecMetafield[];
   variantCount: number;
   missingBarcodeVariants: number;
   missingSkuVariants: number;
@@ -45,6 +60,8 @@ export interface ShopifyAdminCatalogReport {
     missingSkuProducts: number;
     thinDescriptions: number;
     zeroMetafieldsProducts: number;
+    cartspecEnrichedProducts: number;
+    pendingDiffProducts: number;
     averageAttributeScore: number;
   };
   products: ShopifyAdminProductGap[];
@@ -239,6 +256,110 @@ export async function refreshShopifyToken(shop: string, refreshToken: string): P
   };
 }
 
+const MATERIAL_TOKENS = [
+  'merino wool',
+  'wool',
+  'organic cotton',
+  'cotton',
+  'leather',
+  'stainless steel',
+  'aluminum',
+  'titanium',
+  'silicone',
+  'linen',
+  'cashmere',
+  'nylon',
+  'polyester',
+  'bamboo',
+  'canvas',
+  'ceramic',
+  'glass',
+  'wood',
+  'fiberglass',
+  'polycarbonate',
+  'wax',
+];
+
+const USE_CASE_TOKENS = [
+  'running',
+  'hiking',
+  'travel',
+  'commute',
+  'everyday',
+  'office',
+  'outdoor',
+  'winter',
+  'summer',
+  'waterproof',
+  'breathable',
+  'snowboarding',
+  'skiing',
+  'gift',
+  'portable',
+];
+
+function buildDeterministicEnrichment(node: {
+  title: string;
+  vendor: string;
+  productType: string;
+  description: string;
+  tags: string[];
+  variants: ShopifyAdminVariant[];
+}): ProposedCartSpecMetafield[] {
+  const combined = `${node.title} ${node.productType} ${node.tags.join(' ')} ${node.description}`.toLowerCase();
+  const materials = MATERIAL_TOKENS.filter((t) => combined.includes(t));
+  const useCases = USE_CASE_TOKENS.filter((t) => combined.includes(t));
+
+  const cleanDesc = (node.description || '').replace(/\s+/g, ' ').trim();
+  const baseSummary = cleanDesc
+    ? cleanDesc.slice(0, 210)
+    : `${node.title}${node.vendor ? ` by ${node.vendor}` : ''}${node.productType ? ` (${node.productType})` : ''}${
+        node.tags.length ? ` — ${node.tags.slice(0, 4).join(', ')}` : ''
+      }`;
+
+  const missingBarcode = node.variants.some((v) => !(v.barcode || '').trim());
+  const missingSku = node.variants.some((v) => !(v.sku || '').trim());
+  const flags: string[] = [];
+  if (missingBarcode) flags.push('missing_gtin_barcode');
+  if (missingSku) flags.push('missing_sku');
+  if (!cleanDesc) flags.push('thin_description');
+  if (flags.length === 0) flags.push('agent_ready');
+
+  const proposed: ProposedCartSpecMetafield[] = [
+    {
+      namespace: 'cartspec',
+      key: 'agent_summary',
+      type: 'single_line_text_field',
+      value: baseSummary.slice(0, 240),
+    },
+    {
+      namespace: 'cartspec',
+      key: 'readiness_flags',
+      type: 'single_line_text_field',
+      value: flags.join(', '),
+    },
+  ];
+
+  if (materials.length > 0) {
+    proposed.push({
+      namespace: 'cartspec',
+      key: 'detected_materials',
+      type: 'single_line_text_field',
+      value: materials.slice(0, 6).join(', '),
+    });
+  }
+  if (useCases.length > 0) {
+    proposed.push({
+      namespace: 'cartspec',
+      key: 'use_cases',
+      type: 'single_line_text_field',
+      value: useCases.slice(0, 6).join(', '),
+    });
+  }
+
+  return proposed;
+}
+
 const ADMIN_PRODUCTS_QUERY = `#graphql
 query CartSpecAdminCatalog($first: Int!) {
   products(first: $first, sortKey: UPDATED_AT, reverse: true) {
@@ -250,10 +371,13 @@ query CartSpecAdminCatalog($first: Int!) {
       productType
       status
       description
-      metafields(first: 10) {
+      tags
+      metafields(first: 15) {
         nodes {
           namespace
           key
+          value
+          type
         }
       }
       variants(first: 10) {
@@ -301,7 +425,8 @@ export async function fetchShopifyAdminCatalog(shop: string, accessToken: string
           productType: string;
           status: string;
           description: string;
-          metafields?: { nodes?: Array<{ namespace: string; key: string }> };
+          tags?: string[];
+          metafields?: { nodes?: Array<{ namespace: string; key: string; value?: string; type?: string }> };
           variants?: { nodes?: Array<ShopifyAdminVariant> };
         }>;
       };
@@ -319,6 +444,8 @@ export async function fetchShopifyAdminCatalog(shop: string, accessToken: string
   let missingSkuProducts = 0;
   let thinDescriptions = 0;
   let zeroMetafieldsProducts = 0;
+  let cartspecEnrichedProducts = 0;
+  let pendingDiffProducts = 0;
   let scoreTotal = 0;
 
   const products: ShopifyAdminProductGap[] = nodes.map((node) => {
@@ -327,9 +454,33 @@ export async function fetchShopifyAdminCatalog(shop: string, accessToken: string
 
     const descChars = (node.description || '').trim().length;
     const metafieldNodes = node.metafields?.nodes || [];
+    const cartspecMetafields: ExistingCartSpecMetafield[] = metafieldNodes
+      .filter((m) => m.namespace === 'cartspec')
+      .map((m) => ({
+        namespace: m.namespace,
+        key: m.key,
+        value: m.value || '',
+      }));
+
+    if (cartspecMetafields.length > 0) cartspecEnrichedProducts += 1;
+
     const variants = node.variants?.nodes || [];
     const missingBarcodeVariants = variants.filter((v) => !(v.barcode || '').trim()).length;
     const missingSkuVariants = variants.filter((v) => !(v.sku || '').trim()).length;
+
+    const proposedMetafields = buildDeterministicEnrichment({
+      title: node.title,
+      vendor: node.vendor || '',
+      productType: node.productType || '',
+      description: node.description || '',
+      tags: node.tags || [],
+      variants,
+    });
+
+    const hasPendingDiff = proposedMetafields.some(
+      (pm) => !cartspecMetafields.some((em) => em.key === pm.key && em.value === pm.value),
+    );
+    if (hasPendingDiff) pendingDiffProducts += 1;
 
     const missingFields: string[] = [];
     if (descChars < 120) {
@@ -371,6 +522,8 @@ export async function fetchShopifyAdminCatalog(shop: string, accessToken: string
       descriptionChars: descChars,
       metafieldCount: metafieldNodes.length,
       metafieldKeys: metafieldNodes.map((m) => `${m.namespace}.${m.key}`),
+      cartspecMetafields,
+      proposedMetafields,
       variantCount: variants.length,
       missingBarcodeVariants,
       missingSkuVariants,
@@ -390,8 +543,143 @@ export async function fetchShopifyAdminCatalog(shop: string, accessToken: string
       missingSkuProducts,
       thinDescriptions,
       zeroMetafieldsProducts,
+      cartspecEnrichedProducts,
+      pendingDiffProducts,
       averageAttributeScore: products.length ? Math.round(scoreTotal / products.length) : 0,
     },
     products,
   };
+}
+
+const METAFIELDS_SET_MUTATION = `#graphql
+mutation CartSpecSetMetafields($metafields: [MetafieldsSetInput!]!) {
+  metafieldsSet(metafields: $metafields) {
+    metafields {
+      id
+      namespace
+      key
+    }
+    userErrors {
+      field
+      message
+      code
+    }
+  }
+}
+`;
+
+const METAFIELDS_DELETE_MUTATION = `#graphql
+mutation CartSpecDeleteMetafields($metafields: [MetafieldIdentifierInput!]!) {
+  metafieldsDelete(metafields: $metafields) {
+    deletedMetafields {
+      ownerId
+      namespace
+      key
+    }
+    userErrors {
+      field
+      message
+    }
+  }
+}
+`;
+
+export async function applyShopifyMetafields(
+  shop: string,
+  accessToken: string,
+  inputs: Array<{ ownerId: string; namespace: 'cartspec'; key: string; type: string; value: string }>,
+): Promise<{ writtenCount: number; userErrors: string[] }> {
+  let writtenCount = 0;
+  const userErrors: string[] = [];
+
+  for (let i = 0; i < inputs.length; i += 25) {
+    const batch = inputs.slice(i, i + 25);
+    const res = await fetch(`https://${shop}/admin/api/2025-10/graphql.json`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Shopify-Access-Token': accessToken,
+      },
+      body: JSON.stringify({
+        query: METAFIELDS_SET_MUTATION,
+        variables: { metafields: batch },
+      }),
+      cache: 'no-store',
+    });
+
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      throw new Error(`Shopify metafieldsSet error (${res.status}): ${txt.slice(0, 180)}`);
+    }
+
+    const json = (await res.json()) as {
+      errors?: Array<{ message: string }>;
+      data?: {
+        metafieldsSet?: {
+          metafields?: Array<{ id: string }>;
+          userErrors?: Array<{ message: string }>;
+        };
+      };
+    };
+
+    if (json.errors?.length) {
+      userErrors.push(...json.errors.map((e) => e.message));
+    }
+    if (json.data?.metafieldsSet?.userErrors?.length) {
+      userErrors.push(...json.data.metafieldsSet.userErrors.map((e) => e.message));
+    }
+    writtenCount += json.data?.metafieldsSet?.metafields?.length || 0;
+  }
+
+  return { writtenCount, userErrors };
+}
+
+export async function rollbackShopifyMetafields(
+  shop: string,
+  accessToken: string,
+  identifiers: Array<{ ownerId: string; namespace: 'cartspec'; key: string }>,
+): Promise<{ deletedCount: number; userErrors: string[] }> {
+  let deletedCount = 0;
+  const userErrors: string[] = [];
+
+  for (let i = 0; i < identifiers.length; i += 25) {
+    const batch = identifiers.slice(i, i + 25);
+    const res = await fetch(`https://${shop}/admin/api/2025-10/graphql.json`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Shopify-Access-Token': accessToken,
+      },
+      body: JSON.stringify({
+        query: METAFIELDS_DELETE_MUTATION,
+        variables: { metafields: batch },
+      }),
+      cache: 'no-store',
+    });
+
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      throw new Error(`Shopify metafieldsDelete error (${res.status}): ${txt.slice(0, 180)}`);
+    }
+
+    const json = (await res.json()) as {
+      errors?: Array<{ message: string }>;
+      data?: {
+        metafieldsDelete?: {
+          deletedMetafields?: Array<{ key: string } | null>;
+          userErrors?: Array<{ message: string }>;
+        };
+      };
+    };
+
+    if (json.errors?.length) {
+      userErrors.push(...json.errors.map((e) => e.message));
+    }
+    if (json.data?.metafieldsDelete?.userErrors?.length) {
+      userErrors.push(...json.data.metafieldsDelete.userErrors.map((e) => e.message));
+    }
+    deletedCount += (json.data?.metafieldsDelete?.deletedMetafields || []).filter(Boolean).length;
+  }
+
+  return { deletedCount, userErrors };
 }

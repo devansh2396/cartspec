@@ -9,7 +9,7 @@
   "custom_domain": "cartspec.vespori.com",
   "github_repo": "https://github.com/devansh2396/cartspec",
   "vercel_project_id": "prj_MPIv5jcLQrwwnlfhmPtyaeGLtUCO",
-  "vercel_deployment_commit": "bc94621",
+  "vercel_deployment_commit": "3eeb4b3",
   "indexnow_submitted": true,
   "gsc_sitemap_submitted": true,
   "paddle_website_approval": "in_review",
@@ -23,7 +23,8 @@
   "shopify_app_client_id": "55d0e9b7a19f9c0e09499ea34073d921",
   "shopify_dev_store_domain": "cartspec-dev.myshopify.com",
   "shopify_dev_store_id": "105035235693",
-  "shopify_client_secret_pending": true,
+  "shopify_client_secret_pending": false,
+  "shopify_oauth_verified_on_dev_store": true,
   "branded_email": "hello@vespori.com",
   "indexnow_key": "8f2a9c4e1b7d4039a5c6e2f8b1d4a7c9",
   "pricing": {
@@ -35,5 +36,5 @@
   },
   "capital_spent_usd": 0,
   "validation_gate_date": "2026-12-12",
-  "last_updated": "2026-12-05T10:09:45.000Z"
+  "last_updated": "2026-12-05T10:21:45.000Z"
 }
