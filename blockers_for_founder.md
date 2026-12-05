@@ -25,8 +25,9 @@
    - Upload dialog is open on `ShipCraft Labs` (`studio.youtube.com/channel/UCPXIbepHOTU55LQQ-UBwy-A`).
    - Select file: `/Users/dev/Antigravity/Incubator/ventures/cartspec/gtm/social_assets/cartspec-short-9x16.mp4` (`723 KB`, `1080x1920`).
    - Title: `We Audited 52 Top Shopify Stores for ChatGPT Shopping (83% Failed) #shorts` -> **No, it's not made for kids** -> **Public** -> **Publish**.
-2. **Add `hello@vespori.com` Password to Dedicated Env File ([vespori_smtp.env](file:///Users/dev/.config/incubator-studio/vespori_smtp.env), `15 sec`, `$0`):**
-   - Created `chmod 600` file `/Users/dev/.config/incubator-studio/vespori_smtp.env` (`SMTP_HOST=smtp.migadu.com`, `SMTP_PORT=465`, `SMTP_USER=hello@vespori.com`, `SMTP_FROM_EMAIL=hello@vespori.com`). Paste your `hello@vespori.com` Migadu mailbox password after `SMTP_PASS=` to send bespoke Shopify agency teardowns via `node studio/scripts/send_branded_smtp.mjs --env-file ~/.config/incubator-studio/vespori_smtp.env`.
+2. **Verify `hello@vespori.com` Migadu Mailbox Password in [vespori_smtp.env](file:///Users/dev/.config/incubator-studio/vespori_smtp.env) (`30 sec`, `$0`):**
+   - `hello@vespori.com` is confirmed active (`is_active: true`, `may_send: true`), and [vespori_smtp.env](file:///Users/dev/.config/incubator-studio/vespori_smtp.env) has `SMTP_PASS` filled, but `smtp.migadu.com:465` returned `454 4.7.0 temporary authentication failure: please try again later` (typical when pasting the Migadu Admin Console password instead of the per-mailbox password).
+   - In Migadu Admin (`vespori.com` -> **Mailboxes** -> `hello` -> **Password**), confirm/reset the `hello@vespori.com` mailbox password and update `SMTP_PASS=` in `/Users/dev/.config/incubator-studio/vespori_smtp.env`. All `5` bespoke outreach emails are already queued and `INV-01`/`INV-02` dry-run verified in `gtm/wave1_outreach_queue.json`.
 3. **Optional — Dev.to Appeal (`https://dev.to/appeal`) & LinkedIn Monthly Page Invites (`2 min`):**
    - Dev.to `@shipcraftlabs` (`403`) is appealed separately (canonical benchmark is already live on Medium).
    - Invite targeted Shopify/e-commerce contacts to follow `ShipCraft Labs` (`145544195`) to unlock LinkedIn Page Newsletters.

@@ -97,6 +97,19 @@ export default async function BrandAuditPage({ params }: { params: Promise<{ slu
           <p className="mt-2 text-sm text-zinc-400">
             Platform: <strong className="text-zinc-200">{entry.platform}</strong> &bull; Audited live against robots.txt, JSON-LD policy schema, discovery endpoints, and sampled SKUs.
           </p>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/api/badge?store=${encodeURIComponent(entry.domain)}`}
+              alt={`CartSpec Readiness Score for ${entry.brand}`}
+              width={200}
+              height={22}
+              className="h-[22px] w-auto"
+            />
+            <code className="rounded border border-zinc-800 bg-zinc-950 px-2 py-1 font-mono text-[11px] text-zinc-400">
+              {`[![CartSpec Score](${SITE_URL}/api/badge?store=${entry.domain})](${SITE_URL}/?store=${entry.domain})`}
+            </code>
+          </div>
         </div>
 
         <Link

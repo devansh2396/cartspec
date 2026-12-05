@@ -52,6 +52,7 @@ export function AuditWorkbench() {
   const [report, setReport] = useState<StoreAuditReport | null>(null);
   const [copiedPatch, setCopiedPatch] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [copiedBadge, setCopiedBadge] = useState(false);
 
   // Shopify Admin GraphQL OAuth Sync
   const [shopifyDomain, setShopifyDomain] = useState(shopifyConnectedParam || '');
@@ -210,6 +211,14 @@ export function AuditWorkbench() {
     setTimeout(() => setCopiedShare(false), 2000);
   }
 
+  async function handleCopyBadgeMarkdown() {
+    if (!report) return;
+    const badgeMd = `[![CartSpec Score](${SITE_URL}/api/badge?store=${encodeURIComponent(report.domain)})](${SITE_URL}/?store=${encodeURIComponent(report.domain)})`;
+    await navigator.clipboard.writeText(badgeMd);
+    setCopiedBadge(true);
+    setTimeout(() => setCopiedBadge(false), 2000);
+  }
+
   async function handleLeadSubmit(e: FormEvent) {
     e.preventDefault();
     setLeadSaving(true);
@@ -342,14 +351,24 @@ export function AuditWorkbench() {
                   <div className="font-mono text-xs uppercase tracking-wider text-emerald-400">{report.platform}</div>
                   <h2 className="text-xl font-bold text-white">{report.domain}</h2>
                   <p className="mt-0.5 text-xs text-zinc-400">Live inspection completed in {report.durationMs}ms</p>
-                  <button
-                    type="button"
-                    onClick={handleCopyShareLink}
-                    className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-emerald-500/60"
-                  >
-                    {copiedShare ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-                    {copiedShare ? 'Share Link Copied' : 'Copy Shareable Audit URL'}
-                  </button>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCopyShareLink}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-emerald-500/60"
+                    >
+                      {copiedShare ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                      {copiedShare ? 'Share Link Copied' : 'Copy Shareable Audit URL'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyBadgeMarkdown}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-emerald-500/60"
+                    >
+                      {copiedBadge ? <Check className="h-3 w-3 text-emerald-400" /> : <Code2 className="h-3 w-3" />}
+                      {copiedBadge ? 'Badge Markdown Copied' : 'Copy Score Badge (MD)'}
+                    </button>
+                  </div>
                 </div>
               </div>
 

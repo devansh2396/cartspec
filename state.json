@@ -12,7 +12,7 @@
   "vercel_deployment_commit": "0ca39ac",
   "vercel_blob_store_id": "store_XhXyT6AzuuROymqg",
   "npm_package": "cartspec",
-  "npm_version": "0.1.0",
+  "npm_version": "0.1.1",
   "npm_url": "https://www.npmjs.com/package/cartspec",
   "github_release_url": "https://github.com/devansh2396/cartspec/releases/tag/v0.1.0",
   "github_marketplace_status": "published",
@@ -74,6 +74,8 @@
   "shopify_theme_extension_scaffolded": true,
   "youtube_short_asset_ready": "ventures/cartspec/gtm/social_assets/cartspec-short-9x16.mp4",
   "branded_email": "hello@vespori.com",
+  "vespori_smtp_status": "auth_454_mailbox_password_check_needed",
+  "wave1_outreach_queued": 5,
   "indexnow_key": "8f2a9c4e1b7d4039a5c6e2f8b1d4a7c9",
   "pricing": {
     "free_auditor_usd": 0,
@@ -84,5 +86,5 @@
   },
   "capital_spent_usd": 0,
   "validation_gate_date": "2026-12-12",
-  "last_updated": "2026-12-05T13:56:00.000Z"
+  "last_updated": "2026-12-05T14:05:00.000Z"
 }

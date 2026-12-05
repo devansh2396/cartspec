@@ -1,0 +1,57 @@
+[
+  {
+    "id": "wave1-01-spleyapp",
+    "status": "ready_pending_vespori_smtp",
+    "optedOut": false,
+    "githubLogin": "spleyapp",
+    "companyOrRepo": "spleyapp/shopcliff-mcp",
+    "toEmail": "or@spley.app",
+    "homepage": "https://shopcliff.netlify.app",
+    "subject": "shopcliff-mcp + Shopify expiring=1 token edge",
+    "body": "Hi Or, really liked your shopcliff-mcp repo and how cleanly it audits Shopify apps for expiring offline tokens and webhook 401 refresh storms without heavy dependencies.\n\nWe just ran into that exact same Admin API expiring=1 token behavior while shipping CartSpec (https://cartspec.vespori.com), a zero-dependency MIT CLI and 1-click Shopify metafield optimizer.\n\nWhile benchmarking 52 live DTC stores (45 on Shopify), we also found 83% omit MerchantReturnPolicy JSON-LD and 87% omit Shopify variant barcodes, which silently filters SKUs out of AI shopping results.\n\nThought it might resonate given your work on Shopify MCP tooling (you can test any storefront locally with npx cartspec audit allbirds.com). If this isn't relevant to what you're building right now, no worries at all, just say skip and I won't follow up.\n\nDevansh\nCartSpec / hello@vespori.com"
+  },
+  {
+    "id": "wave1-02-aykutmayali",
+    "status": "ready_pending_vespori_smtp",
+    "optedOut": false,
+    "githubLogin": "aykutmayali",
+    "companyOrRepo": "aykutmayali/ai-shopping-quick-skill",
+    "toEmail": "aykutmayali@gmail.com",
+    "homepage": "https://aykutmayali.github.io/?lang=en",
+    "subject": "Your ai-shopping-quick-skill + our 52-brand dataset",
+    "body": "Hi Aykut, came across your ai-shopping-quick-skill repo and appreciated how practical your 12-point check is for testing product listings directly inside Claude Code and Cursor.\n\nWe just published an open 52-brand live DTC benchmark (45 Shopify stores) at https://cartspec.vespori.com/benchmark measuring OAI-SearchBot access, MerchantReturnPolicy JSON-LD, and variant barcodes.\n\n83% of sampled brands missed MerchantReturnPolicy markup and 88% missed OfferShippingDetails even while advertising free returns in their footer.\n\nSince you are actively building around AI shopping readiness, would love any blunt developer feedback on the benchmark or our MIT CLI (npx cartspec audit tecovas.com). If AI shopping benchmarks aren't on your radar right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / hello@vespori.com"
+  },
+  {
+    "id": "wave1-03-fayyaz315",
+    "status": "ready_pending_vespori_smtp",
+    "optedOut": false,
+    "githubLogin": "fayyaz315",
+    "companyOrRepo": "fayyaz315/shopify-functions-2027 (Wixob Technologies)",
+    "toEmail": "fayyazraza@gmail.com",
+    "homepage": "https://www.expertboys.com",
+    "subject": "Quick note on your shopify-functions-2027 series",
+    "body": "Hi Fayyaz, great work putting together open tag-by-tag code examples for the 2027-01 Shopify Functions API in shopify-functions-2027.\n\nFor the merchants your team at Wixob works with, we built a free 5-second storefront auditor called CartSpec (https://cartspec.vespori.com) that checks Shopify stores for Google Merchant Center JSON-LD parity, ChatGPT Shopping crawler access, and missing variant barcodes.\n\nAcross 45 Shopify stores in our 52-brand live audit, 87% were missing variant GTIN barcodes and 83% lacked MerchantReturnPolicy JSON-LD.\n\nFigured a shareable audit link or Shopify Metafield CSV export might save your engineers setup time on client stores (zero signup, or npx cartspec audit <domain>). If this isn't useful for your Shopify builds right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / hello@vespori.com"
+  },
+  {
+    "id": "wave1-04-realmag777",
+    "status": "ready_pending_vespori_smtp",
+    "optedOut": false,
+    "githubLogin": "realmag777",
+    "companyOrRepo": "realmag777/shopify-bulk-editor (PluginUs.net)",
+    "toEmail": "realmag777@gmail.com",
+    "homepage": "https://pluginus.net/",
+    "subject": "Clean rollback design in your shopify-bulk-editor",
+    "body": "Hi, saw your open-source shopify-bulk-editor repo and liked the strict preview-and-rollback pattern for merchant catalog changes instead of blind overwrites.\n\nWe followed the same safety rule building CartSpec (https://cartspec.vespori.com): it inspects live Shopify stores for MerchantReturnPolicy JSON-LD, variant price/availability parity, and missing metafields, then writes strictly inside an isolated cartspec namespace with 1-click metafieldsDelete rollback.\n\nAcross 52 live DTC stores we audited, 83% missed return policy schema and 88% missed shipping SLA markup.\n\nSince you build merchant-first Shopify catalog tooling, would love your candid developer take on our CLI (npx cartspec audit allbirds.com) or Liquid patch generator. If this isn't on your radar right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / hello@vespori.com"
+  },
+  {
+    "id": "wave1-05-aryong417",
+    "status": "ready_pending_vespori_smtp",
+    "optedOut": false,
+    "githubLogin": "aryong417",
+    "companyOrRepo": "aryong417/hulme-martin-shopify-theme (WNDRLST)",
+    "toEmail": "arielpbayson@gmail.com",
+    "homepage": "https://aryong417.github.io/hulme-martin-shopify-theme/",
+    "subject": "Shopify Liquid theme QA & JSON-LD parity check",
+    "body": "Hi Ariel, really clean Liquid work across your Studio v2 and Meridian Shopify theme builds.\n\nOne quiet regression we kept seeing across Shopify themes is theme templates publishing InStock Product JSON-LD on sold-out SKUs or omitting MerchantReturnPolicy and OfferShippingDetails markup, which hurts Google Merchant Center and ChatGPT Shopping visibility.\n\nWe shipped a free MIT GitHub Action and CLI (CartSpec at https://cartspec.vespori.com) that checks live theme JSON-LD parity against /products.json and exports ready-to-paste Liquid snippets.\n\nThought it could be a handy pre-launch check for your theme builds via npx cartspec audit <domain>. If theme schema QA isn't a priority right now, no worries at all, just say skip and I won't follow up.\n\nDevansh\nCartSpec / hello@vespori.com"
+  }
+]
