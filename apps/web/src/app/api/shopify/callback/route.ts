@@ -40,6 +40,8 @@ export async function GET(request: Request) {
       {
         shop,
         accessToken: token.accessToken,
+        refreshToken: token.refreshToken,
+        expiresAt: token.expiresAt,
         scope: token.scope,
         connectedAt: Date.now(),
       },

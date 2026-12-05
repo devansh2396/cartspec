@@ -3,6 +3,8 @@ import crypto from 'node:crypto';
 export interface ShopifySessionPayload {
   shop: string;
   accessToken: string;
+  refreshToken?: string;
+  expiresAt?: number;
   scope: string;
   connectedAt: number;
 }
@@ -146,20 +148,30 @@ export function decryptSessionCookie(token: string | undefined, secret: string):
   }
 }
 
-export async function exchangeCodeForToken(shop: string, code: string): Promise<{ accessToken: string; scope: string }> {
+export interface ShopifyTokenResult {
+  accessToken: string;
+  refreshToken?: string;
+  expiresAt?: number;
+  scope: string;
+}
+
+export async function exchangeCodeForToken(shop: string, code: string): Promise<ShopifyTokenResult> {
   const { apiKey, apiSecret } = getShopifyConfig();
   if (!apiKey || !apiSecret) {
     throw new Error('Shopify API credentials are not configured on the server.');
   }
 
+  const form = new URLSearchParams({
+    client_id: apiKey,
+    client_secret: apiSecret,
+    code,
+    expiring: '1',
+  });
+
   const res = await fetch(`https://${shop}/admin/oauth/access_token`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
-      client_id: apiKey,
-      client_secret: apiSecret,
-      code,
-    }),
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    body: form.toString(),
     cache: 'no-store',
   });
 
@@ -168,12 +180,61 @@ export async function exchangeCodeForToken(shop: string, code: string): Promise<
     throw new Error(`Shopify token exchange failed (${res.status}): ${body.slice(0, 160)}`);
   }
 
-  const json = (await res.json()) as { access_token?: string; scope?: string };
+  const json = (await res.json()) as {
+    access_token?: string;
+    refresh_token?: string;
+    expires_in?: number;
+    scope?: string;
+  };
   if (!json.access_token) {
     throw new Error('Shopify did not return an access_token.');
   }
   return {
     accessToken: json.access_token,
+    refreshToken: json.refresh_token,
+    expiresAt: typeof json.expires_in === 'number' ? Date.now() + json.expires_in * 1000 : undefined,
+    scope: json.scope || '',
+  };
+}
+
+export async function refreshShopifyToken(shop: string, refreshToken: string): Promise<ShopifyTokenResult> {
+  const { apiKey, apiSecret } = getShopifyConfig();
+  if (!apiKey || !apiSecret) {
+    throw new Error('Shopify API credentials are not configured on the server.');
+  }
+
+  const form = new URLSearchParams({
+    grant_type: 'refresh_token',
+    client_id: apiKey,
+    client_secret: apiSecret,
+    refresh_token: refreshToken,
+  });
+
+  const res = await fetch(`https://${shop}/admin/oauth/access_token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    body: form.toString(),
+    cache: 'no-store',
+  });
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`Shopify token refresh failed (${res.status}): ${body.slice(0, 160)}`);
+  }
+
+  const json = (await res.json()) as {
+    access_token?: string;
+    refresh_token?: string;
+    expires_in?: number;
+    scope?: string;
+  };
+  if (!json.access_token) {
+    throw new Error('Shopify did not return a refreshed access_token.');
+  }
+  return {
+    accessToken: json.access_token,
+    refreshToken: json.refresh_token,
+    expiresAt: typeof json.expires_in === 'number' ? Date.now() + json.expires_in * 1000 : undefined,
     scope: json.scope || '',
   };
 }
