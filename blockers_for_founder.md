@@ -20,10 +20,12 @@
    - Select file: `/Users/dev/Antigravity/Incubator/ventures/cartspec/gtm/social_assets/cartspec-short-9x16.mp4` (`723 KB`, `1080x1920`).
    - Title: `We Audited 52 Top Shopify Stores for ChatGPT Shopping (83% Failed) #shorts`
    - Set **No, it's not made for kids** -> **Public** -> **Publish** (or tell me once selected and I'll finish filling the metadata/publishing).
-2. **Optional — Add `vespori.com` Migadu Mailbox Password (`~/.config/incubator-studio/smtp.env`, `$0`):**
+2. **Appeal Dev.to `@shipcraftlabs` Suspension (or Switch to Medium Mirror, `2 min`):**
+   - Opening `https://dev.to/new` returned `HTTP 403 Forbidden` on `@shipcraftlabs` (ID `4270876`, marked suspended/limited access). Submit a quick appeal at `https://dev.to/appeal` / `support@dev.to` if keeping Dev.to, while the full canonical article is ready in `gtm/devto_52brand_benchmark.md`.
+3. **Optional — Add `vespori.com` Migadu Mailbox Password (`~/.config/incubator-studio/smtp.env`, `$0`):**
    - `vespori.com` SPF, DKIM (`key1._domainkey`), and DMARC are already verified in Cloudflare DNS, while `~/.config/incubator-studio/smtp.env` currently holds only `devansh@craops.dev`. Adding `hello@vespori.com` (or `devansh@vespori.com`) unlocks `studio/scripts/send_branded_smtp.mjs` to send bespoke 5–10/day agency teardowns in `gtm/agency_teardown_kit.md`.
-3. **Optional — LinkedIn Page Monthly Invite Credits (`2 min`):**
+4. **Optional — LinkedIn Page Monthly Invite Credits (`2 min`):**
    - Invite targeted e-commerce/Shopify builders from personal connections to follow `ShipCraft Labs` (ID `145544195`) — once follower count passes LinkedIn's Page Newsletter threshold, **Create a newsletter** unlocks natively.
-4. **Passive / Future Tier-3 Gates:**
+5. **Passive / Future Tier-3 Gates:**
    - Monitor `futurewealth.ailab@gmail.com` (`1–2` days) for Paddle `cartspec.vespori.com` domain approval email.
    - Defer `$19` public Shopify App Store developer registration fee until Stage-1/Stage-2 merchant demand warrants App Store review.

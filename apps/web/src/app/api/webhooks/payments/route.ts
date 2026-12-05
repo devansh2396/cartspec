@@ -1,5 +1,8 @@
 import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { savePrivateRecord } from '@/lib/blob-store';
+
+export const runtime = 'nodejs';
 
 function extractSignatures(headerValue: string | null): string[] {
   if (!headerValue) return [];
@@ -38,6 +41,34 @@ export async function POST(request: Request) {
 
   if (!verifyHmacSignature(rawBody, sigHeader, secret, Boolean(paddleSig))) {
     return NextResponse.json({ error: 'Invalid webhook signature.' }, { status: 401 });
+  }
+
+  try {
+    const parsed = JSON.parse(rawBody) as {
+      event_id?: string;
+      event_type?: string;
+      occurred_at?: string;
+      data?: {
+        id?: string;
+        customer_id?: string;
+        subscription_id?: string;
+        status?: string;
+        custom_data?: Record<string, unknown>;
+      };
+    };
+    const eventId = typeof parsed.event_id === 'string' && parsed.event_id.trim() ? parsed.event_id.trim() : undefined;
+    const eventSummary = {
+      event_id: eventId ?? null,
+      event_type: parsed.event_type ?? null,
+      occurred_at: parsed.occurred_at ?? null,
+      customer_id: parsed.data?.customer_id ?? null,
+      subscription_id: parsed.data?.subscription_id ?? parsed.data?.id ?? null,
+      status: parsed.data?.status ?? null,
+      custom_data: parsed.data?.custom_data ?? null,
+    };
+    await savePrivateRecord('cartspec-payments', eventSummary, eventId);
+  } catch {
+    // Signature verified; non-JSON or storage errors must still return 200 to prevent endless Paddle retries
   }
 
   return NextResponse.json({ ok: true });

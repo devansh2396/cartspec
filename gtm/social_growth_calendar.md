@@ -17,6 +17,11 @@
   - Benchmark Chart Post + First Comment (`ShipCraft Labs`): `https://www.linkedin.com/feed/update/urn:li:share:7534932343694725120/`
   - *Note:* Company Page Newsletter checked & currently locked at `0` followers (unlocks after follower growth).
 - **YouTube (`@shipcraftlabs`):** `cartspec-short-9x16.mp4` ready for 1-click upload in open `studio.youtube.com/channel/UCPXIbepHOTU55LQQ-UBwy-A` modal (blocked automation due to Studio upload auth restriction).
+- **80/20 Borrowed-Audience Technical Replies (`@shipcraftlabs` X, zero links/pitches):**
+  - Reply 1 (`@udibawa` UCP/ChatGPT): `https://x.com/shipcraftlabs/status/2129184325761630326`
+  - Reply 2 (`@AGeorgantzelis` Shopify Plus metafields/`expiring=1`): `https://x.com/shipcraftlabs/status/2129184548630229246`
+  - Reply 3 (`@Baselayerhq` Agentic Watch 01): `https://x.com/shipcraftlabs/status/2129184788536074588`
+- **Dev.to:** `@shipcraftlabs` (ID `4270876`) currently returns `403 Forbidden` (suspended/spam flag); full draft saved in `gtm/devto_52brand_benchmark.md` (publishable after appeal or via Medium mirror).
 
 ---
 

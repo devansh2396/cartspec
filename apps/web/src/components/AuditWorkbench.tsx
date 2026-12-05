@@ -44,6 +44,7 @@ export function AuditWorkbench() {
   const searchParams = useSearchParams();
   const initialStoreParam = searchParams.get('store') || '';
   const shopifyConnectedParam = searchParams.get('shopify_connected') || '';
+  const checkoutSuccess = searchParams.get('checkout') === 'success';
 
   const [storeInput, setStoreInput] = useState(initialStoreParam || 'allbirds.com');
   const [loading, setLoading] = useState(false);
@@ -243,6 +244,29 @@ export function AuditWorkbench() {
     <div className="space-y-20 pb-24">
       {/* Hero + Real-Time Storefront Auditor */}
       <section id="auditor" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
+        {checkoutSuccess && (
+          <div className="mb-6 flex flex-col justify-between gap-3 rounded-2xl border border-emerald-500/50 bg-emerald-500/15 px-5 py-4 text-xs text-emerald-100 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-2.5">
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              <div>
+                <div className="font-bold text-white">Founding Subscription Confirmed — Welcome to CartSpec!</div>
+                <p className="mt-0.5 text-emerald-200/90">
+                  Connect your Shopify store below to inspect private metafields &amp; apply 1-click schema enrichment, or email{' '}
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="underline">
+                    {CONTACT_EMAIL}
+                  </a>{' '}
+                  with your store domain for concierge catalog onboarding.
+                </p>
+              </div>
+            </div>
+            <a
+              href="#shopify-admin"
+              className="shrink-0 rounded-lg bg-emerald-500 px-3.5 py-2 text-center font-bold text-emerald-950 transition hover:bg-emerald-400"
+            >
+              Connect Shopify Store
+            </a>
+          </div>
+        )}
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">
             <Sparkles className="h-3.5 w-3.5" />
