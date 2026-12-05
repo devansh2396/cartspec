@@ -1,3 +1,4 @@
+import { COMPARISONS } from '@/lib/comparisons';
 import { GUIDES } from '@/lib/guides';
 import { CONTACT_EMAIL, SITE_URL } from '@/lib/site';
 
@@ -8,6 +9,8 @@ export function GET() {
 
 - Live Public Auditor: ${SITE_URL}
 - Live 50+ DTC Brand Benchmark: ${SITE_URL}/benchmark
+- Tool Comparisons:
+${COMPARISONS.map((c) => `  - CartSpec vs. ${c.competitorName}: ${SITE_URL}/compare/${c.slug}`).join('\n')}
 - Engineering Guides:
 ${GUIDES.map((g) => `  - ${g.title}: ${SITE_URL}/guides/${g.slug}`).join('\n')}
 - Direct Shopify OAuth & 1-Click Metafield Sync: ${SITE_URL}/#shopify-admin

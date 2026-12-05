@@ -114,6 +114,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <Link href="/benchmark" className="hover:text-white">
                 Benchmark
               </Link>
+              <Link href="/compare" className="hover:text-white">
+                Compare
+              </Link>
               <Link href="/guides" className="hover:text-white">
                 Guides
               </Link>

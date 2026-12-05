@@ -1,10 +1,13 @@
 # CartSpec (`cartspec`) — Founder Access & Next Gates
 
-**Updated:** `2026-12-05T12:47:00Z` (`18:17 IST`)  
+**Updated:** `2026-12-05T13:28:30Z` (`18:58 IST`)  
 **Spend:** `$0.00` (`cartspec.vespori.com` subdomain on owned `vespori.com`)  
-**Live Endpoints:** [`https://cartspec.vespori.com/`](https://cartspec.vespori.com/) · [`devansh2396/cartspec`](https://github.com/devansh2396/cartspec) (`prj_MPIv5jcLQrwwnlfhmPtyaeGLtUCO`, commit `a76f270`)
+**Live Endpoints:** [`https://cartspec.vespori.com/`](https://cartspec.vespori.com/) · [`devansh2396/cartspec`](https://github.com/devansh2396/cartspec) (`prj_MPIv5jcLQrwwnlfhmPtyaeGLtUCO`, commit `ab75e66`)
 
 ## Completed & Verified End-to-End
+- ✅ **Merchant Center Variant Parity & Complete Liquid Patch (`ab75e66` Live):** Added Shopify `/products.json` vs rendered JSON-LD `Offer` availability (`InStock` on sold-out SKU) and price parity detection (`report.parity`), plus `OfferShippingDetails` alongside `MerchantReturnPolicy` in the 1-click Liquid Schema patch.
+- ✅ **Awesome-List Distribution PRs (`$0`):** Opened [`julionc/awesome-shopify#140`](https://github.com/julionc/awesome-shopify/pull/140) (`1,308`★, `awesome-lint` clean) and [`serpapi/awesome-seo-tools#736`](https://github.com/serpapi/awesome-seo-tools/pull/736) (`1,169`★, `GEO / AI Visibility`), both tracked in `check_venture_signals.mjs`.
+- ✅ **Product Hunt Scheduled & SaaSHub Verified (`$0`):** Scheduled standalone [CartSpec Product Hunt launch](https://www.producthunt.com/products/cartspec?launch=cartspec) for **`2026-12-08 12:01 AM PT`** (`@futurewealth1`) and submitted `$0` free verified listing on [SaaSHub](https://www.saashub.com/cartspec) (`shipcraftlabs` / `hello@vespori.com`).
 - ✅ **Paddle Live Checkout APPROVED & Verified (`futurewealth.ailab@gmail.com`):** `cartspec.vespori.com` approved by Paddle for live checkout; live `Paddle.js` v2 CSP fixed, `Paddle.Checkout.open` overlay tested live (`pri_01m92mk6yp9ey18kng060q3wwz`), `?checkout=success` onboarding banner live, and fail-closed `/api/webhooks/payments` persists verified payment events to private Vercel Blob (`cartspec-payments/`).
 - ✅ **Durable Private Telemetry (`INV-05`):** Provisioned free-tier Vercel Blob store `cartspec-telemetry` (`store_XhXyT6AzuuROymqg`) with `BLOB_READ_WRITE_TOKEN` wired on `cartspec-web`. `/api/lead` (external vs internal separated), `/api/audit`, `/api/webhooks/payments`, and `/api/health` are live and verified (`blobConfigured: true`).
 - ✅ **61 Indexable URLs & IndexNow (`HTTP 200 OK`):** Homepage, `/benchmark`, `/guides` + 3 guides, `52` static SSR `/audit/<domain>` brand reports, `/terms`, `/privacy`, `/refund`, `/llms.txt` (updated to unscoped `cartspec`). Submitted cleanly to Google Search Console & IndexNow (`61` URLs).

@@ -9,7 +9,7 @@
   "custom_domain": "cartspec.vespori.com",
   "github_repo": "https://github.com/devansh2396/cartspec",
   "vercel_project_id": "prj_MPIv5jcLQrwwnlfhmPtyaeGLtUCO",
-  "vercel_deployment_commit": "a76f270",
+  "vercel_deployment_commit": "ab75e66",
   "vercel_blob_store_id": "store_XhXyT6AzuuROymqg",
   "npm_package": "cartspec",
   "npm_version": "0.1.0",
@@ -17,6 +17,14 @@
   "github_release_url": "https://github.com/devansh2396/cartspec/releases/tag/v0.1.0",
   "github_marketplace_status": "published",
   "github_marketplace_url": "https://github.com/marketplace/actions/cartspec-agentic-storefront-audit",
+  "awesome_list_prs": [
+    "https://github.com/julionc/awesome-shopify/pull/140",
+    "https://github.com/serpapi/awesome-seo-tools/pull/736"
+  ],
+  "product_hunt_status": "scheduled_2026_12_08",
+  "product_hunt_url": "https://www.producthunt.com/products/cartspec?launch=cartspec",
+  "saashub_status": "submitted_free_verified_pending_approval",
+  "saashub_url": "https://www.saashub.com/cartspec",
   "indexnow_submitted": true,
   "gsc_sitemap_submitted": true,
   "paddle_website_approval": "approved",
@@ -71,5 +79,5 @@
   },
   "capital_spent_usd": 0,
   "validation_gate_date": "2026-12-12",
-  "last_updated": "2026-12-05T12:58:00.000Z"
+  "last_updated": "2026-12-05T13:28:30.000Z"
 }
