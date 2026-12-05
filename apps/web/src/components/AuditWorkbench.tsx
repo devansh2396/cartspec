@@ -1,0 +1,597 @@
+'use client';
+
+import { useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
+import {
+  AlertTriangle,
+  Bot,
+  Check,
+  CheckCircle2,
+  Code2,
+  Copy,
+  Download,
+  FileSpreadsheet,
+  Loader2,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
+import type { StoreAuditReport } from '@/lib/auditor/types';
+import { CONTACT_EMAIL, PRICING_PLANS } from '@/lib/site';
+
+const SAMPLE_STORES = ['allbirds.com', 'gymshark.com', 'ridge.com'];
+
+export function AuditWorkbench() {
+  const searchParams = useSearchParams();
+  const initialStoreParam = searchParams.get('store') || '';
+
+  const [storeInput, setStoreInput] = useState(initialStoreParam || 'allbirds.com');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [report, setReport] = useState<StoreAuditReport | null>(null);
+  const [copiedPatch, setCopiedPatch] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
+
+  // Founding Onboarding Form
+  const [leadEmail, setLeadEmail] = useState('');
+  const [leadStoreUrl, setLeadStoreUrl] = useState('');
+  const [leadPlan, setLeadPlan] = useState('pro');
+  const [leadSkuCount, setLeadSkuCount] = useState('50-500 SKUs');
+  const [honeypot, setHoneypot] = useState('');
+  const [leadSaving, setLeadSaving] = useState(false);
+  const [leadNotice, setLeadNotice] = useState<{ ok: boolean; msg: string } | null>(null);
+
+  async function runAudit(targetDomain: string) {
+    const clean = targetDomain.trim();
+    if (!clean) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: clean }),
+      });
+      const data = (await res.json()) as { ok?: boolean; report?: StoreAuditReport; error?: string };
+      if (!res.ok || !data.report) {
+        setError(data.error || 'Could not audit storefront URL.');
+      } else {
+        setReport(data.report);
+        setLeadStoreUrl(data.report.origin);
+      }
+    } catch {
+      setError('Network error while inspecting storefront.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (initialStoreParam) {
+      setStoreInput(initialStoreParam);
+      void runAudit(initialStoreParam);
+    }
+  }, [initialStoreParam]);
+
+  function handleAuditSubmit(e: FormEvent) {
+    e.preventDefault();
+    void runAudit(storeInput);
+  }
+
+  function handleDownloadCsv() {
+    if (!report?.catalog?.csv) return;
+    const blob = new Blob([report.catalog.csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `cartspec-${report.domain}-shopify-metafields.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function handleCopyLiquid() {
+    if (!report?.liquidSchemaPatch) return;
+    await navigator.clipboard.writeText(report.liquidSchemaPatch);
+    setCopiedPatch(true);
+    setTimeout(() => setCopiedPatch(false), 2000);
+  }
+
+  async function handleCopyShareLink() {
+    if (!report) return;
+    const shareUrl = `${window.location.origin}/?store=${encodeURIComponent(report.domain)}`;
+    await navigator.clipboard.writeText(shareUrl);
+    setCopiedShare(true);
+    setTimeout(() => setCopiedShare(false), 2000);
+  }
+
+  async function handleLeadSubmit(e: FormEvent) {
+    e.preventDefault();
+    setLeadSaving(true);
+    setLeadNotice(null);
+    try {
+      const res = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: leadEmail,
+          storeUrl: leadStoreUrl || storeInput,
+          plan: leadPlan,
+          skuCount: leadSkuCount,
+          companyWebsite: honeypot,
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; message?: string; error?: string };
+      if (!res.ok) {
+        setLeadNotice({ ok: false, msg: json.error || 'Unable to save request.' });
+      } else {
+        setLeadNotice({ ok: true, msg: json.message || 'Founding request saved!' });
+        setLeadEmail('');
+      }
+    } catch {
+      setLeadNotice({ ok: false, msg: `Network error submitting request. Email ${CONTACT_EMAIL}.` });
+    } finally {
+      setLeadSaving(false);
+    }
+  }
+
+  return (
+    <div className="space-y-20 pb-24">
+      {/* Hero + Real-Time Storefront Auditor */}
+      <section id="auditor" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
+        <div className="max-w-3xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">
+            <Sparkles className="h-3.5 w-3.5" />
+            Live Protocol Auditor &bull; ChatGPT Shopping &bull; Shop MCP &bull; UCP / ACP
+          </div>
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+            See Why AI Shopping Agents Skip Your Store — In 5 Seconds.
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-zinc-400">
+            In 2027, buyers ask ChatGPT, Perplexity, and Google AI for exact materials, delivery windows, and return guarantees instead of browsing homepages. Paste any live store URL below to inspect real{' '}
+            <code className="text-zinc-200">robots.txt</code> crawler rules, Schema.org <code className="text-zinc-200">JSON-LD</code>, and Shopify SKU metafields — zero mock scores.
+          </p>
+        </div>
+
+        <form onSubmit={handleAuditSubmit} className="mt-8 rounded-2xl border border-zinc-800 bg-surface p-4 sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-zinc-500" />
+              <input
+                type="text"
+                value={storeInput}
+                onChange={(e) => setStoreInput(e.target.value)}
+                placeholder="Enter storefront domain (e.g., allbirds.com)"
+                aria-label="Storefront domain"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-3 pl-10 pr-4 font-mono text-sm text-white placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-emerald-950 transition hover:bg-emerald-400 disabled:opacity-60"
+            >
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bot className="h-4 w-4" />}
+              {loading ? 'Inspecting Live Store...' : 'Audit Storefront Free'}
+            </button>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+            <span>Inspect real public store:</span>
+            {SAMPLE_STORES.map((sample) => (
+              <button
+                key={sample}
+                type="button"
+                onClick={() => {
+                  setStoreInput(sample);
+                  void runAudit(sample);
+                }}
+                className="rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 font-mono text-[11px] text-zinc-300 transition hover:border-emerald-500/50 hover:text-emerald-300"
+              >
+                {sample}
+              </button>
+            ))}
+          </div>
+
+          {error && (
+            <div className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs text-red-200">
+              {error}
+            </div>
+          )}
+        </form>
+
+        {/* Real Live Audit Report */}
+        {report && (
+          <div className="mt-8 space-y-6">
+            {/* Top Scorecard Banner */}
+            <div className="grid gap-5 rounded-2xl border border-zinc-800 bg-surface p-6 md:grid-cols-3">
+              <div className="flex items-center gap-5">
+                <div className="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border border-emerald-500/40 bg-emerald-500/10">
+                  <span className="text-3xl font-extrabold text-white">{report.score}</span>
+                  <span className="font-mono text-[11px] font-bold text-emerald-300">GRADE {report.grade}</span>
+                </div>
+                <div>
+                  <div className="font-mono text-xs uppercase tracking-wider text-emerald-400">{report.platform}</div>
+                  <h2 className="text-xl font-bold text-white">{report.domain}</h2>
+                  <p className="mt-0.5 text-xs text-zinc-400">Live inspection completed in {report.durationMs}ms</p>
+                  <button
+                    type="button"
+                    onClick={handleCopyShareLink}
+                    className="mt-2 inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-emerald-500/60"
+                  >
+                    {copiedShare ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                    {copiedShare ? 'Share Link Copied' : 'Copy Shareable Audit URL'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 md:col-span-2">
+                {report.breakdown.map((item) => {
+                  const pct = Math.round((item.score / Math.max(1, item.max)) * 100);
+                  return (
+                    <div key={item.key}>
+                      <div className="flex justify-between text-xs">
+                        <span className="text-zinc-300">{item.label}</span>
+                        <span className="font-mono font-semibold text-white">
+                          {item.score}/{item.max}
+                        </span>
+                      </div>
+                      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+                        <div
+                          className={`h-full rounded-full ${
+                            pct >= 75 ? 'bg-emerald-500' : pct >= 45 ? 'bg-amber-400' : 'bg-red-500'
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Prioritized Fixes & AI Bot Matrix */}
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className="rounded-2xl border border-zinc-800 bg-surface p-6">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
+                  Prioritized Revenue &amp; Visibility Fixes
+                </h3>
+                {report.prioritizedFixes.length === 0 ? (
+                  <p className="mt-4 flex items-center gap-2 text-sm text-emerald-300">
+                    <CheckCircle2 className="h-4 w-4" /> Strong machine-readability across tested endpoints.
+                  </p>
+                ) : (
+                  <div className="mt-4 space-y-3">
+                    {report.prioritizedFixes.map((fix) => (
+                      <div key={fix.title} className="rounded-xl border border-zinc-800 bg-zinc-950/70 p-4">
+                        <div className="flex items-center gap-2">
+                          {fix.severity === 'critical' ? (
+                            <ShieldAlert className="h-4 w-4 shrink-0 text-red-400" />
+                          ) : (
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+                          )}
+                          <span className="text-sm font-semibold text-white">{fix.title}</span>
+                        </div>
+                        <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{fix.detail}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-5 grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-4">
+                  {[
+                    { label: 'sitemap.xml', ok: report.discovery.sitemapPresent },
+                    { label: 'llms.txt', ok: report.discovery.llmsTxtPresent },
+                    { label: '.well-known/ucp', ok: report.discovery.ucpPresent },
+                    { label: 'Return JSON-LD', ok: report.jsonLd.hasReturnPolicy },
+                  ].map((flag) => (
+                    <div
+                      key={flag.label}
+                      className={`rounded-lg border px-2.5 py-2 font-mono text-[11px] ${
+                        flag.ok
+                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                          : 'border-zinc-800 bg-zinc-950 text-zinc-500'
+                      }`}
+                    >
+                      {flag.ok ? 'PASS' : 'MISSING'} &middot; {flag.label}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* AI Bot Robots Matrix */}
+              <div className="rounded-2xl border border-zinc-800 bg-surface p-6">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-300">
+                  AI Shopping Bot Access (<code className="text-emerald-400">robots.txt</code>)
+                </h3>
+                <div className="mt-4 space-y-2">
+                  {report.robots.bots.map((bot) => (
+                    <div
+                      key={bot.agent}
+                      className="flex items-center justify-between rounded-xl border border-zinc-800/80 bg-zinc-950/60 px-3.5 py-2.5 text-xs"
+                    >
+                      <div>
+                        <div className="font-mono font-semibold text-white">{bot.agent}</div>
+                        <div className="text-[11px] text-zinc-500">{bot.role}</div>
+                      </div>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase ${
+                          bot.status === 'allowed'
+                            ? 'bg-emerald-500/15 text-emerald-300'
+                            : bot.status === 'restricted'
+                              ? 'bg-amber-500/15 text-amber-300'
+                              : 'bg-red-500/15 text-red-300'
+                        }`}
+                      >
+                        {bot.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Shopify Catalog SKU Inspection + Instant Remediation Downloads */}
+            <div className="rounded-2xl border border-zinc-800 bg-surface p-6">
+              <div className="flex flex-col justify-between gap-4 border-b border-zinc-800 pb-5 sm:flex-row sm:items-center">
+                <div>
+                  <h3 className="flex items-center gap-2 text-lg font-bold text-white">
+                    <FileSpreadsheet className="h-5 w-5 text-emerald-400" />
+                    Catalog Remediation &amp; Liquid Schema Exports
+                  </h3>
+                  <p className="mt-1 text-xs text-zinc-400">
+                    {report.catalog.isShopifyProductsJson
+                      ? `Sampled ${report.catalog.sampledProducts} live SKUs from /products.json (avg ${report.catalog.summary.averageAttributeScore}% attribute completeness, ${report.catalog.summary.missingBarcode} missing barcodes).`
+                      : 'Storefront did not expose public /products.json (or uses custom headless routing). Copy the Schema.org JSON-LD patch below or connect Shopify Admin in Pro.'}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  {report.catalog.isShopifyProductsJson && (
+                    <button
+                      type="button"
+                      onClick={handleDownloadCsv}
+                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-bold text-emerald-950 transition hover:bg-emerald-400"
+                    >
+                      <Download className="h-4 w-4" />
+                      Download Shopify Metafield CSV
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleCopyLiquid}
+                    className="inline-flex items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:border-emerald-500/60"
+                  >
+                    {copiedPatch ? <Check className="h-4 w-4 text-emerald-400" /> : <Code2 className="h-4 w-4" />}
+                    {copiedPatch ? 'Copied Liquid JSON-LD' : 'Copy Liquid JSON-LD Patch'}
+                  </button>
+                </div>
+              </div>
+
+              {report.catalog.isShopifyProductsJson && report.catalog.items.length > 0 && (
+                <div className="mt-5 overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-zinc-800 text-zinc-400">
+                      <tr>
+                        <th className="py-2.5 pr-4">Live Product SKU</th>
+                        <th className="py-2.5 pr-4">Detected Material / Use</th>
+                        <th className="py-2.5 pr-4">Missing Agentic Attributes</th>
+                        <th className="py-2.5 text-right">Score</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-800/70">
+                      {report.catalog.items.slice(0, 8).map((item) => (
+                        <tr key={item.handle}>
+                          <td className="py-3 pr-4">
+                            <a
+                              href={item.productUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-semibold text-white hover:text-emerald-300"
+                            >
+                              {item.title}
+                            </a>
+                            <div className="font-mono text-[11px] text-zinc-500">
+                              {item.variantCount} variant(s) {item.price ? `· $${item.price}` : ''}
+                            </div>
+                          </td>
+                          <td className="py-3 pr-4 text-zinc-300">
+                            {[...item.detectedMaterials, ...item.detectedUseCases].slice(0, 4).join(', ') || (
+                              <span className="text-zinc-500">None extracted</span>
+                            )}
+                          </td>
+                          <td className="py-3 pr-4 font-mono text-[11px] text-amber-300">
+                            {item.missingFields.slice(0, 4).join(', ') || 'Complete'}
+                          </td>
+                          <td className="py-3 text-right font-mono font-bold text-white">{item.completenessPct}%</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Transparent Founding Pricing */}
+      <section id="pricing" className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="max-w-2xl">
+          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            Founding Merchant Cohort &bull; 50% Off Locked Forever
+          </span>
+          <h2 className="mt-2 text-2xl font-bold text-white sm:text-3xl">
+            Automate Continuous Metafield &amp; UCP Enrichment Across Your Entire Catalog.
+          </h2>
+        </div>
+
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {PRICING_PLANS.map((plan) => (
+            <div
+              key={plan.id}
+              className={`flex flex-col justify-between rounded-2xl border p-6 ${
+                plan.recommended
+                  ? 'border-emerald-500/70 bg-gradient-to-b from-emerald-500/10 to-surface'
+                  : 'border-zinc-800 bg-surface'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-lg font-bold text-white">{plan.name}</h3>
+                  <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
+                    {plan.badge}
+                  </span>
+                </div>
+                <p className="mt-2 text-xs text-zinc-400">{plan.tagline}</p>
+
+                <div className="mt-5 flex items-baseline gap-2">
+                  <span className="text-3xl font-extrabold text-white">${plan.monthlyUsd}</span>
+                  {plan.monthlyUsd > 0 && <span className="text-xs text-zinc-400">/mo</span>}
+                  {plan.regularUsd > 0 && (
+                    <span className="font-mono text-xs text-zinc-500 line-through">${plan.regularUsd}/mo</span>
+                  )}
+                </div>
+
+                <ul className="mt-5 space-y-2.5 text-xs text-zinc-300">
+                  {plan.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <a
+                href={plan.id === 'free' ? '#auditor' : '#founding-sync'}
+                onClick={() => {
+                  if (plan.id !== 'free') setLeadPlan(plan.id);
+                }}
+                className={`mt-7 block w-full rounded-xl px-4 py-2.5 text-center text-xs font-bold transition ${
+                  plan.recommended
+                    ? 'bg-emerald-500 text-emerald-950 hover:bg-emerald-400'
+                    : 'border border-zinc-700 bg-zinc-900 text-white hover:border-emerald-500/60'
+                }`}
+              >
+                {plan.ctaLabel}
+              </a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Founding Cohort / Full-Catalog Sync Intake */}
+      <section id="founding-sync" className="mx-auto max-w-4xl px-4 sm:px-6">
+        <div className="rounded-2xl border border-zinc-800 bg-surface p-6 sm:p-10">
+          <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            <ShieldCheck className="h-4 w-4" />
+            Founding Cohort Onboarding (14-Day Trial &bull; 30-Day Refund)
+          </div>
+          <h2 className="mt-2 text-2xl font-bold text-white">
+            Want a Full-Catalog Agentic Diff + Metafield Import Ready for Your Store?
+          </h2>
+          <p className="mt-2 text-sm text-zinc-400">
+            Drop your store domain and work email — we will run CartSpec across your full catalog and send back a ready-to-import Shopify Metafield CSV + Schema.org patch before charging $1.
+          </p>
+
+          <form onSubmit={handleLeadSubmit} className="mt-6 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="lead-email" className="mb-1.5 block text-xs font-medium text-zinc-300">
+                Work / Store Email *
+              </label>
+              <input
+                id="lead-email"
+                type="email"
+                required
+                value={leadEmail}
+                onChange={(e) => setLeadEmail(e.target.value)}
+                placeholder="founder@yourstore.com"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="lead-store" className="mb-1.5 block text-xs font-medium text-zinc-300">
+                Storefront URL *
+              </label>
+              <input
+                id="lead-store"
+                type="text"
+                required
+                value={leadStoreUrl}
+                onChange={(e) => setLeadStoreUrl(e.target.value)}
+                placeholder="https://yourbrand.com"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="lead-plan" className="mb-1.5 block text-xs font-medium text-zinc-300">
+                Target Founding Plan
+              </label>
+              <select
+                id="lead-plan"
+                value={leadPlan}
+                onChange={(e) => setLeadPlan(e.target.value)}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+              >
+                <option value="pro">Founding Pro — $29/mo (up to 500 SKUs, reg $59)</option>
+                <option value="scale">Founding Scale — $79/mo (up to 5,000 SKUs, reg $159)</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="lead-skus" className="mb-1.5 block text-xs font-medium text-zinc-300">
+                Catalog Size
+              </label>
+              <select
+                id="lead-skus"
+                value={leadSkuCount}
+                onChange={(e) => setLeadSkuCount(e.target.value)}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+              >
+                <option value="Under 50 SKUs">Under 50 SKUs</option>
+                <option value="50-500 SKUs">50–500 SKUs</option>
+                <option value="500-5,000 SKUs">500–5,000 SKUs</option>
+                <option value="5,000+ SKUs">5,000+ SKUs</option>
+              </select>
+            </div>
+
+            <input
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              className="hidden"
+              aria-hidden="true"
+            />
+
+            <div className="sm:col-span-2">
+              <button
+                type="submit"
+                disabled={leadSaving}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-sm font-bold text-emerald-950 transition hover:bg-emerald-400 disabled:opacity-60 sm:w-auto"
+              >
+                {leadSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                {leadSaving ? 'Saving Request...' : 'Request Full-Catalog Audit & Founding Access'}
+              </button>
+            </div>
+          </form>
+
+          {leadNotice && (
+            <div
+              className={`mt-4 rounded-xl border px-4 py-3 text-xs ${
+                leadNotice.ok
+                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+                  : 'border-red-500/40 bg-red-500/10 text-red-200'
+              }`}
+            >
+              {leadNotice.msg}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

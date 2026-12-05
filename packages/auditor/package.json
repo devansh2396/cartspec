@@ -1,0 +1,40 @@
+{
+  "name": "@shipcraftlabs/cartspec",
+  "version": "0.1.0",
+  "description": "Agentic Storefront Protocol Auditor & Shopify Catalog Enrichment CLI/SDK for ChatGPT Shopping, Perplexity, Google AI Mode, and UCP/ACP readiness.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "bin": {
+    "cartspec": "./bin/cartspec.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md"
+  ],
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/auditor.test.mjs"
+  },
+  "keywords": [
+    "agentic-commerce",
+    "shopify",
+    "ucp",
+    "acp",
+    "json-ld",
+    "ecommerce-audit",
+    "ai-search"
+  ],
+  "author": "Devansh Agrawal <hello@vespori.com>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devansh2396/cartspec.git"
+  },
+  "homepage": "https://cartspec.vespori.com/"
+}

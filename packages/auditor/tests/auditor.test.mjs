@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  analyzeShopifyCatalog,
+  computeAgenticScore,
+  extractJsonLdSummary,
+  isPrivateOrReservedIp,
+  normalizeStoreUrl,
+  parseRobotsTxt,
+} from '../src/index.mjs';
+
+test('normalizeStoreUrl rejects private hostnames, metadata IPs, and non-HTTP schemes', () => {
+  assert.throws(() => normalizeStoreUrl('http://127.0.0.1:8080'));
+  assert.throws(() => normalizeStoreUrl('http://localhost/admin'));
+  assert.throws(() => normalizeStoreUrl('http://169.254.169.254/latest/meta-data'));
+  assert.throws(() => normalizeStoreUrl('file:///etc/passwd'));
+  assert.equal(normalizeStoreUrl('allbirds.com').origin, 'https://allbirds.com');
+});
+
+test('isPrivateOrReservedIp classifies IPv4 and IPv6 ranges accurately', () => {
+  assert.equal(isPrivateOrReservedIp('10.0.0.1'), true);
+  assert.equal(isPrivateOrReservedIp('192.168.1.10'), true);
+  assert.equal(isPrivateOrReservedIp('172.16.5.4'), true);
+  assert.equal(isPrivateOrReservedIp('::1'), true);
+  assert.equal(isPrivateOrReservedIp('fe80::1'), true);
+  assert.equal(isPrivateOrReservedIp('23.227.38.65'), false);
+});
+
+test('parseRobotsTxt catches specific AI shopping crawler Disallow rules', () => {
+  const robots = parseRobotsTxt(`
+User-agent: *
+Allow: /
+
+User-agent: OAI-SearchBot
+Disallow: /
+
+User-agent: PerplexityBot
+Disallow: /products/
+`);
+  assert.equal(robots.present, true);
+  const oai = robots.bots.find((b) => b.agent === 'OAI-SearchBot');
+  const gpt = robots.bots.find((b) => b.agent === 'GPTBot');
+  assert.equal(oai?.status, 'blocked');
+  assert.equal(gpt?.status, 'allowed');
+  assert.equal(robots.blockedCount, 1);
+});
+
+test('extractJsonLdSummary extracts @graph Product, Offer, GTIN, Return & Shipping policy', () => {
+  const html = `
+    <html><head>
+      <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "Organization", "name": "Peak Gear" },
+          {
+            "@type": "Product",
+            "name": "Merino Tee",
+            "gtin13": "0123456789012",
+            "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.9" },
+            "offers": {
+              "@type": "Offer",
+              "price": "68.00",
+              "priceCurrency": "USD",
+              "hasMerchantReturnPolicy": { "@type": "MerchantReturnPolicy", "merchantReturnDays": 30 },
+              "shippingDetails": { "@type": "OfferShippingDetails" }
+            }
+          }
+        ]
+      }
+      </script>
+    </head></html>
+  `;
+  const summary = extractJsonLdSummary(html);
+  assert.equal(summary.productCount, 1);
+  assert.equal(summary.organizationCount, 1);
+  assert.equal(summary.hasOfferPrice, true);
+  assert.equal(summary.hasGtinOrSku, true);
+  assert.equal(summary.hasReturnPolicy, true);
+  assert.equal(summary.hasShippingDetails, true);
+  assert.equal(summary.hasAggregateRating, true);
+});
+
+test('analyzeShopifyCatalog detects missing barcodes, weight, and escapes CSV cleanly', () => {
+  const catalog = analyzeShopifyCatalog(
+    {
+      products: [
+        {
+          handle: 'merino-runner',
+          title: 'Breathable "Merino" Runner',
+          vendor: 'Peak Footwear',
+          product_type: '',
+          body_html: '<p>Soft merino wool shoe built for daily walking.</p>',
+          tags: ['walking', 'breathable'],
+          variants: [{ sku: 'MR-01', barcode: '', grams: 0, price: '98.00' }],
+        },
+      ],
+    },
+    'peakfootwear.com',
+  );
+  assert.equal(catalog.isShopifyProductsJson, true);
+  assert.equal(catalog.sampledProducts, 1);
+  assert.equal(catalog.summary.missingBarcode, 1);
+  assert.equal(catalog.summary.missingWeight, 1);
+  assert.equal(catalog.summary.missingType, 1);
+  assert.ok(catalog.items[0].detectedMaterials.includes('merino'));
+  assert.ok(catalog.csv.includes('"Breathable ""Merino"" Runner"'));
+});
+
+test('computeAgenticScore totals deterministically between 0 and 100', () => {
+  const result = computeAgenticScore({
+    robots: {
+      bots: [
+        { agent: 'OAI-SearchBot', status: 'allowed' },
+        { agent: 'ChatGPT-User', status: 'allowed' },
+        { agent: 'PerplexityBot', status: 'allowed' },
+        { agent: 'Google-Extended', status: 'allowed' },
+      ],
+    },
+    jsonLd: {
+      organizationCount: 1,
+      productCount: 1,
+      hasOfferPrice: true,
+      hasGtinOrSku: true,
+      hasReturnPolicy: true,
+      hasShippingDetails: true,
+      hasAggregateRating: true,
+    },
+    catalog: { isShopifyProductsJson: true, sampledProducts: 5, summary: { averageAttributeScore: 80 } },
+    discovery: { sitemapPresent: true, llmsTxtPresent: true, ucpPresent: true, mcpPresent: false },
+    htmlSignals: { hasPolicyLinks: true, hasCanonical: true, hasMetaDescription: true },
+  });
+  assert.equal(result.totalScore, 95);
+  assert.equal(result.grade, 'A');
+});

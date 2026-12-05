@@ -1,0 +1,122 @@
+import type { Metadata } from 'next';
+import { Inter, JetBrains_Mono } from 'next/font/google';
+import Link from 'next/link';
+import { CONTACT_EMAIL, SITE_URL } from '@/lib/site';
+import './globals.css';
+
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: 'CartSpec — Agentic Storefront Protocol Auditor & Catalog Optimizer',
+    template: '%s | CartSpec',
+  },
+  description:
+    'Audit any Shopify or DTC storefront in 5 seconds for ChatGPT Shopping, Perplexity, Google AI Mode, Shop MCP, UCP, and ACP readiness. Export missing Shopify Metafield CSVs & JSON-LD patches free.',
+  alternates: { canonical: SITE_URL },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: 'website',
+    url: SITE_URL,
+    siteName: 'CartSpec',
+    title: 'CartSpec — Is Your Store Invisible to AI Shopping Agents?',
+    description:
+      'Live deterministic audit of AI shopping bot access, Schema.org return/shipping policies, and Shopify catalog metafields.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'CartSpec — Agentic Storefront Protocol Auditor',
+    description:
+      'Audit AI shopping crawlers, Schema.org Product/GTIN/ReturnPolicy schema, and Shopify metafields in 5 seconds.',
+  },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        name: 'CartSpec',
+        url: SITE_URL,
+        email: CONTACT_EMAIL,
+        description: 'Agentic Storefront Protocol Auditor and Shopify catalog enrichment platform.',
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: 'CartSpec',
+        softwareVersion: '0.1.0',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web, Shopify, CLI',
+        url: SITE_URL,
+        offers: [
+          { '@type': 'Offer', price: '0', priceCurrency: 'USD', name: 'Free Public Storefront Auditor' },
+          { '@type': 'Offer', price: '29', priceCurrency: 'USD', name: 'Founding Pro (up to 500 SKUs, 14-day free trial)' },
+          { '@type': 'Offer', price: '79', priceCurrency: 'USD', name: 'Founding Scale (up to 5,000 SKUs)' },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="min-h-screen bg-obsidian font-sans text-zinc-100 antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-obsidian/90 backdrop-blur">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+            <Link href="/" className="flex items-center gap-2.5 text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 font-mono text-xs font-extrabold text-emerald-950">
+                CS
+              </span>
+              <span className="text-base font-bold tracking-tight">CartSpec</span>
+              <span className="hidden rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300 sm:inline-block">
+                UCP / ACP Ready
+              </span>
+            </Link>
+            <nav className="flex items-center gap-5 text-xs font-medium text-zinc-400">
+              <a href="#auditor" className="transition hover:text-white">
+                Live Auditor
+              </a>
+              <a href="#pricing" className="transition hover:text-white">
+                Pricing
+              </a>
+              <a
+                href="#founding-sync"
+                className="rounded-lg bg-emerald-500 px-3 py-1.5 font-semibold text-emerald-950 transition hover:bg-emerald-400"
+              >
+                Enrich My Store
+              </a>
+            </nav>
+          </div>
+        </header>
+
+        <main>{children}</main>
+
+        <footer className="border-t border-zinc-800/80 bg-surface py-10 text-xs text-zinc-400">
+          <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
+            <div>
+              <div className="font-semibold text-white">CartSpec &bull; Agentic Commerce Readiness</div>
+              <p className="mt-1 text-zinc-500">
+                Inspects public robots.txt, JSON-LD schema, Shopify /products.json catalogs, and UCP discovery endpoints.
+              </p>
+              <p className="mt-1 font-mono text-emerald-400">{CONTACT_EMAIL}</p>
+            </div>
+            <div className="flex flex-wrap gap-5">
+              <Link href="/terms" className="hover:text-white">
+                Terms
+              </Link>
+              <Link href="/privacy" className="hover:text-white">
+                Privacy
+              </Link>
+              <Link href="/refund" className="hover:text-white">
+                30-Day Refund
+              </Link>
+            </div>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}
