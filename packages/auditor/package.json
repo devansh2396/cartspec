@@ -1,5 +1,5 @@
 {
-  "name": "@shipcraftlabs/cartspec",
+  "name": "cartspec",
   "version": "0.1.0",
   "description": "Agentic Storefront Protocol Auditor & Shopify Catalog Enrichment CLI/SDK for ChatGPT Shopping, Perplexity, Google AI Mode, and UCP/ACP readiness.",
   "type": "module",

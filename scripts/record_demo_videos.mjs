@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Records real browser walkthroughs of live https://cartspec.vespori.com/
- * and encodes crisp 16:9 (X) + 9:16 (YouTube Shorts) H.264 MP4s via ffmpeg.
+ * and encodes crisp 16:9 (X) + 9:16 (YouTube Shorts) H.264 MP4s via Playwright + ffmpeg.
  */
 
 import { execFile } from 'node:child_process';
@@ -21,10 +21,29 @@ async function main() {
   await fs.mkdir(outDir, { recursive: true });
 
   const tmpVideoDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cartspec-rec-'));
+  const backdropPath = path.join(tmpVideoDir, 'backdrop-9x16.png');
   let videoPath;
 
   const browser = await chromium.launch({ headless: true });
   try {
+    // Render crisp 1080x1920 Shorts background card cleanly in Chromium
+    const bgPage = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+    await bgPage.setContent(`<!doctype html><html><body style="margin:0;width:1080px;height:1920px;background:radial-gradient(circle at 20% 10%,#0d2b20 0%,#09090b 55%,#09090b 100%);font-family:-apple-system,BlinkMacSystemFont,'Inter',sans-serif;color:#fafafa;display:flex;flex-direction:column;justify-content:space-between;padding:130px 64px 160px;box-sizing:border-box;">
+      <div style="text-align:center;">
+        <div style="display:inline-block;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.12);color:#6ee7b7;font-family:monospace;font-size:24px;font-weight:700;padding:10px 24px;border-radius:999px;">CARTSPEC LIVE BENCHMARK</div>
+        <h1 style="margin:34px 0 18px;font-size:64px;line-height:1.1;font-weight:900;letter-spacing:-0.03em;">We Audited 52 Top Shopify &amp; DTC Stores</h1>
+        <p style="margin:0;font-size:38px;font-weight:800;color:#fcd34d;">83% Miss Return Policy JSON-LD &bull; 87% Miss GTINs</p>
+      </div>
+      <div style="height:640px;"></div>
+      <div style="text-align:center;">
+        <div style="font-size:36px;font-weight:800;color:#34d399;font-family:monospace;">cartspec.vespori.com</div>
+        <div style="margin-top:14px;font-size:26px;color:#a1a1aa;">Free 5s Store Audit &bull; 1-Click Shopify Metafield Sync</div>
+      </div>
+    </body></html>`);
+    await bgPage.screenshot({ path: backdropPath });
+    await bgPage.close();
+
+    // Record real live desktop walkthrough
     const context = await browser.newContext({
       viewport: { width: 1280, height: 720 },
       recordVideo: { dir: tmpVideoDir, size: { width: 1280, height: 720 } },
@@ -60,7 +79,6 @@ async function main() {
   const frame16x9 = path.join(outDir, 'cartspec-demo-16x9-frame.png');
   const frame9x16 = path.join(outDir, 'cartspec-short-9x16-frame.png');
 
-  // Trim initial 1.2s white nav frame, encode crisp H.264 yuv420p
   await execFileAsync('ffmpeg', [
     '-y',
     '-ss',
@@ -82,19 +100,18 @@ async function main() {
     mp416x9,
   ]);
 
-  // 9:16 vertical Short with Obsidian #09090B canvas and crisp headline/footer caption bands
   await execFileAsync('ffmpeg', [
     '-y',
+    '-loop',
+    '1',
+    '-i',
+    backdropPath,
     '-ss',
     '1.0',
     '-i',
     videoPath,
-    '-f',
-    'lavfi',
-    '-i',
-    'color=c=0x09090B:s=1080x1920:r=30',
     '-filter_complex',
-    "[0:v]fps=30,scale=1040:585:flags=lanczos[fg];[1:v][fg]overlay=20:668:shortest=1,drawtext=text='We Audited 52 Top Shopify Stores':fontsize=52:fontcolor=0xFFFFFF:x=(w-text_w)/2:y=320,drawtext=text='83% Missing Return Policy JSON-LD':fontsize=42:fontcolor=0xFCD34D:x=(w-text_w)/2:y=410,drawtext=text='Audit Free in 5s  |  cartspec.vespori.com':fontsize=34:fontcolor=0x34D399:x=(w-text_w)/2:y=1420[out]",
+    '[1:v]fps=30,scale=1040:585:flags=lanczos[fg];[0:v][fg]overlay=20:670:shortest=1[out]',
     '-map',
     '[out]',
     '-c:v',

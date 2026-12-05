@@ -2,25 +2,40 @@
 
 **Agentic Storefront Protocol Auditor & Catalog Optimizer** for Shopify and modern e-commerce storefronts (`https://cartspec.vespori.com`).
 
-Built by [ShipCraft Labs](https://vespori.com) (`hello@vespori.com`), CartSpec audits real storefronts in real time for compatibility with AI shopping agents (ChatGPT Shopping / `OAI-SearchBot`, Perplexity / `PerplexityBot`, Google Shopping / UCP, Claude / `ClaudeBot`) and generates deterministic fixes for catalog gaps.
+Built by [ShipCraft Labs](https://vespori.com) (`hello@vespori.com`), CartSpec audits live stores deterministically for compatibility with AI shopping agents (ChatGPT Shopping / `OAI-SearchBot`, Perplexity / `PerplexityBot`, Google AI Mode / UCP, Shop MCP, ClaudeBot) and applies 1-click reversible Shopify Admin GraphQL metafields.
 
-## What CartSpec Checks
-
-1. **AI Crawler Access (`robots.txt`)**: Verifies directive rules for `OAI-SearchBot`, `GPTBot`, `PerplexityBot`, `Google-Extended`, `ClaudeBot`, `Anthropic-AI`, and wildcard `*`.
-2. **Protocol & Schema Coverage**: Extracts real JSON-LD blocks (`Product`, `Offer`, `MerchantReturnPolicy`, `OfferShippingDetails`, `Organization`) plus `/llms.txt` and `sitemap.xml` discovery endpoints.
-3. **Catalog Field Completeness**: Samples up to 25 live Shopify `/products.json` SKUs and scores GTIN/barcode (`variants[].barcode`), SKU, weight/shipping dimensions, variant pricing, inventory availability, image presence, and body descriptions.
-4. **Deterministic Remediation Outputs**:
-   - **Shopify Bulk Metafields CSV** targeting missing GTIN/brand/specs fields.
-   - **Liquid JSON-LD Schema Patch** for missing `MerchantReturnPolicy` and `OfferShippingDetails` declarations.
-   - **`robots.txt` Allowance Patch** unblocking commercial shopping crawlers without exposing `/cart`, `/checkout`, or `/account`.
-
-## Structure
-
-- `packages/auditor` — Zero-dependency deterministic Node.js CLI & library (`@shipcraftlabs/cartspec`).
-- `apps/web` — Next.js 15 web workbench, live SSR/API auditor (`/api/audit`), lead capture (`/api/lead`), IndexNow support, and fail-closed payment webhook handler (`/api/webhooks/payments`).
-
-## Quick CLI Usage
+## Quickstart (`npx` CLI)
 
 ```bash
-node packages/auditor/bin/cartspec.mjs audit allbirds.com
+npx cartspec audit allbirds.com
+npx cartspec audit tecovas.com --json
 ```
+
+## Live 52-Brand DTC Benchmark & Playbooks
+
+- Interactive 52-Brand Benchmark Study: https://cartspec.vespori.com/benchmark
+- Public Storefront Auditor & 1-Click Shopify OAuth Sync: https://cartspec.vespori.com
+- Engineering Guides: https://cartspec.vespori.com/guides
+
+## GitHub Action (`CartSpec Storefront Audit`)
+
+Prevent theme changes or CDN rules from breaking AI shopping crawlers or Product JSON-LD:
+
+```yaml
+name: Storefront AI Readiness Check
+on: [pull_request]
+jobs:
+  cartspec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: devansh2396/cartspec@v0.1.0
+        with:
+          store: allbirds.com
+          min_score: 70
+```
+
+## Architecture
+
+- [`packages/auditor`](packages/auditor) — Zero-dependency deterministic Node.js CLI & SDK (`cartspec` on npm).
+- [`apps/web`](apps/web) — Next.js 15 storefront workbench, 52 SSR `/audit/[slug]` brand pages, Shopify OAuth 2.0 (`expiring=1` + refresh rotation), `metafieldsSet`/`metafieldsDelete` 1-click write-back & rollback, GDPR/product webhooks, and Paddle Checkout.
+- [`extensions/agentic-schema-embed`](extensions/agentic-schema-embed) — 1-toggle Shopify Theme App Embed for `MerchantReturnPolicy` and `OfferShippingDetails` JSON-LD.

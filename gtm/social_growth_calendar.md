@@ -7,13 +7,16 @@
 
 ---
 
-## Day 1 — `2026-12-05` — **PUBLISHED**
-- **Asset:** `ventures/cartspec/gtm/social_assets/cartspec-benchmark-52brands.png` (`1600x900`)
+## Day 1 — `2026-12-05` — **PUBLISHED (ALL FORMATS LIVE)**
+- **Assets:** `cartspec-benchmark-52brands.png` (`1600x900`), `cartspec-52brand-carousel.pdf` (6 slides `1080x1350`), `cartspec-demo-16x9.mp4` (`623 KB` H.264), `cartspec-short-9x16.mp4` (`723 KB` vertical Short)
 - **X (`@shipcraftlabs`):**
-  - Main Post: `https://x.com/shipcraftlabs/status/2129165545882939709`
-  - Reply #1: `https://x.com/shipcraftlabs/status/2129165716788281610`
+  - Pinned Native 20s Demo Video (`cartspec-demo-16x9.mp4`): `https://x.com/shipcraftlabs/status/2129181258932773139` · Reply #1: `https://x.com/shipcraftlabs/status/2129181474603835560`
+  - Benchmark Chart Post: `https://x.com/shipcraftlabs/status/2129165545882939709` · Reply #1: `https://x.com/shipcraftlabs/status/2129165716788281610`
 - **LinkedIn (`ShipCraft Labs`, `actorCompanyId=145544195`):**
-  - Post + First Comment (`ShipCraft Labs Author`): `https://www.linkedin.com/feed/update/urn:li:share:7534932343694725120/`
+  - 6-Slide PDF Document Carousel + First Comment (`ShipCraft Labs`): `https://www.linkedin.com/feed/update/urn:li:ugcPost:7534939753754951683/`
+  - Benchmark Chart Post + First Comment (`ShipCraft Labs`): `https://www.linkedin.com/feed/update/urn:li:share:7534932343694725120/`
+  - *Note:* Company Page Newsletter checked & currently locked at `0` followers (unlocks after follower growth).
+- **YouTube (`@shipcraftlabs`):** `cartspec-short-9x16.mp4` ready for 1-click upload in open `studio.youtube.com/channel/UCPXIbepHOTU55LQQ-UBwy-A` modal (blocked automation due to Studio upload auth restriction).
 
 ---
 
