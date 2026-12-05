@@ -9,14 +9,18 @@
   "custom_domain": "cartspec.vespori.com",
   "github_repo": "https://github.com/devansh2396/cartspec",
   "vercel_project_id": "prj_MPIv5jcLQrwwnlfhmPtyaeGLtUCO",
-  "vercel_deployment_commit": "2444b23",
+  "vercel_deployment_commit": "a76f270",
+  "vercel_blob_store_id": "store_XhXyT6AzuuROymqg",
   "npm_package": "cartspec",
   "npm_version": "0.1.0",
   "npm_url": "https://www.npmjs.com/package/cartspec",
   "github_release_url": "https://github.com/devansh2396/cartspec/releases/tag/v0.1.0",
+  "github_marketplace_status": "published",
+  "github_marketplace_url": "https://github.com/marketplace/actions/cartspec-agentic-storefront-audit",
   "indexnow_submitted": true,
   "gsc_sitemap_submitted": true,
-  "paddle_website_approval": "in_review",
+  "paddle_website_approval": "approved",
+  "paddle_checkout_verified_live": true,
   "paddle_pro_price_id": "pri_01m92mk6yp9ey18kng060q3wwz",
   "paddle_scale_price_id": "pri_01m92mmq03nt663skb57tfnmcs",
   "paddle_webhook_active": true,
@@ -42,8 +46,14 @@
     "https://x.com/shipcraftlabs/status/2129184788536074588"
   ],
   "devto_status": "account_suspended_403_appeal_needed",
+  "medium_canonical_post_url": "https://medium.com/@futurewealth.ailab/we-audited-52-live-dtc-storefronts-for-ai-shopping-agent-readiness-here-is-what-broke-023d0775c5a1",
   "linkedin_benchmark_post_url": "https://www.linkedin.com/feed/update/urn:li:share:7534932343694725120/",
   "linkedin_carousel_post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7534939753754951683/",
+  "linkedin_page_value_comments": [
+    "https://lnkd.in/p/esFQUarq",
+    "https://lnkd.in/p/e2axgFbV",
+    "https://lnkd.in/p/ep6a42NZ"
+  ],
   "linkedin_newsletter_locked": true,
   "sitemap_urls": 61,
   "audit_pages_published": 52,
@@ -61,5 +71,5 @@
   },
   "capital_spent_usd": 0,
   "validation_gate_date": "2026-12-12",
-  "last_updated": "2026-12-05T12:03:48.000Z"
+  "last_updated": "2026-12-05T12:58:00.000Z"
 }

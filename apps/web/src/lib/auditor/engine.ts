@@ -348,7 +348,7 @@ interface RawShopifyProduct {
   product_type?: string;
   body_html?: string;
   tags?: string[] | string;
-  variants?: Array<{ sku?: string; barcode?: string; grams?: number; price?: string }>;
+  variants?: Array<{ sku?: string; barcode?: string; grams?: number; price?: string; available?: boolean }>;
 }
 
 function analyzeShopifyCatalog(productsPayload: { products?: RawShopifyProduct[] } | null, storeDomain: string): CatalogAudit {
@@ -465,10 +465,117 @@ function buildLiquidSchemaPatch(): string {
       "applicableCountry": "US",
       "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
       "merchantReturnDays": 30
+    },
+    "shippingDetails": {
+      "@type": "OfferShippingDetails",
+      "shippingRate": {
+        "@type": "MonetaryAmount",
+        "value": "0.00",
+        "currency": {{ cart.currency.iso_code | json }}
+      },
+      "shippingDestination": {
+        "@type": "DefinedRegion",
+        "addressCountry": "US"
+      },
+      "deliveryTime": {
+        "@type": "ShippingDeliveryTime",
+        "handlingTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 0,
+          "maxValue": 1,
+          "unitCode": "DAY"
+        },
+        "transitTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 2,
+          "maxValue": 5,
+          "unitCode": "DAY"
+        }
+      }
     }
   }
 }
 </script>`;
+}
+
+function inspectVariantParity(
+  productPages: Array<{ ok: boolean; url: string; text: string }>,
+  products: RawShopifyProduct[],
+): NonNullable<StoreAuditReport['parity']> {
+  let checkedProducts = 0;
+  let soldOutInStockMismatches = 0;
+  let priceMismatches = 0;
+  const notes: string[] = [];
+
+  for (const page of productPages) {
+    if (!page.ok || !page.text || !page.url) continue;
+    let handle = '';
+    try {
+      const parts = new URL(page.url).pathname.split('/products/');
+      handle = (parts[1] || '').split('/')[0] || '';
+    } catch {
+      handle = '';
+    }
+    const product = products.find((p) => p.handle && p.handle === handle) || null;
+    if (!product || !Array.isArray(product.variants) || product.variants.length === 0) continue;
+
+    const regex = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+    const nodes: Record<string, unknown>[] = [];
+    let match: RegExpExecArray | null;
+    while ((match = regex.exec(page.text)) !== null) {
+      const rawJson = match[1].trim();
+      if (!rawJson) continue;
+      try {
+        flattenJsonLdNodes(JSON.parse(rawJson), nodes);
+      } catch {
+        // skip invalid JSON-LD block
+      }
+    }
+
+    const offerNodes: Record<string, unknown>[] = [];
+    for (const node of nodes) {
+      const types = normalizeTypes(node);
+      if (types.includes('Product') || types.includes('ProductGroup')) {
+        const rawOffers = Array.isArray(node.offers) ? node.offers : [node.offers].filter(Boolean);
+        for (const o of rawOffers) {
+          if (o && typeof o === 'object') offerNodes.push(o as Record<string, unknown>);
+        }
+      } else if (types.includes('Offer') || types.includes('AggregateOffer')) {
+        offerNodes.push(node);
+      }
+    }
+    if (offerNodes.length === 0) continue;
+
+    checkedProducts += 1;
+    const label = product.title || handle;
+
+    const hasAvailabilityField = product.variants.some((v) => typeof v.available === 'boolean');
+    const allSoldOut = hasAvailabilityField && product.variants.every((v) => v.available === false);
+    const availabilities = offerNodes.map((o) => String(o.availability || '').toLowerCase()).filter(Boolean);
+    if (allSoldOut && availabilities.some((a) => a.includes('instock')) && !availabilities.some((a) => a.includes('outofstock'))) {
+      soldOutInStockMismatches += 1;
+      notes.push(`${label}: all /products.json variants are sold out while JSON-LD Offer declares InStock`);
+    }
+
+    const variantPrices = product.variants
+      .map((v) => Number(String(v.price ?? '').replace(/[^0-9.]/g, '')))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    if (variantPrices.length > 0) {
+      const offerPrices = offerNodes
+        .flatMap((o) => [o.price, o.lowPrice])
+        .map((val) => Number(String(val ?? '').replace(/[^0-9.]/g, '')))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      const mismatchedPrice = offerPrices.find((op) => variantPrices.every((vp) => Math.abs(op - vp) > 0.05));
+      if (mismatchedPrice !== undefined) {
+        priceMismatches += 1;
+        notes.push(
+          `${label}: rendered JSON-LD Offer price (${mismatchedPrice}) differs from /products.json variant prices (${variantPrices.slice(0, 3).join(', ')})`,
+        );
+      }
+    }
+  }
+
+  return { checkedProducts, soldOutInStockMismatches, priceMismatches, notes };
 }
 
 export async function auditStorefront(rawStoreUrl: string): Promise<StoreAuditReport> {
@@ -532,6 +639,7 @@ export async function auditStorefront(rawStoreUrl: string): Promise<StoreAuditRe
   const robots = parseRobotsTxt(robotsRes.ok ? robotsRes.text : '');
   const jsonLd = extractJsonLdSummary([homeRes.text, ...productPages.map((p) => p.text)].join('\n'));
   const catalog = analyzeShopifyCatalog(parsedProductsJson, domain);
+  const parity = inspectVariantParity(productPages, parsedProductsJson?.products || []);
   const lowerHome = String(homeRes.text || '').toLowerCase();
   const isShopify = catalog.isShopifyProductsJson || lowerHome.includes('cdn.shopify.com') || lowerHome.includes('shopify.theme');
 
@@ -586,6 +694,13 @@ export async function auditStorefront(rawStoreUrl: string): Promise<StoreAuditRe
   ];
 
   const prioritizedFixes: PrioritizedFix[] = [];
+  if (parity.soldOutInStockMismatches > 0 || parity.priceMismatches > 0) {
+    prioritizedFixes.push({
+      severity: 'critical',
+      title: `Fix ${parity.soldOutInStockMismatches + parity.priceMismatches} Variant Price/Availability Mismatch(es) in Product JSON-LD`,
+      detail: `Rendered JSON-LD differs from live Shopify /products.json variant states (${parity.notes.slice(0, 2).join('; ')}), risking Google Merchant Center & ChatGPT Shopping disapprovals.`,
+    });
+  }
   if (robots.blockedCount > 0) {
     prioritizedFixes.push({
       severity: 'critical',
@@ -641,6 +756,7 @@ export async function auditStorefront(rawStoreUrl: string): Promise<StoreAuditRe
     catalog,
     discovery,
     htmlSignals,
+    parity,
     prioritizedFixes,
     liquidSchemaPatch: buildLiquidSchemaPatch(),
   };

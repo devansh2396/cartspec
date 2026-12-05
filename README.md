@@ -14,10 +14,13 @@ npx cartspec audit tecovas.com --json
 ## Live 52-Brand DTC Benchmark & Playbooks
 
 - Interactive 52-Brand Benchmark Study: https://cartspec.vespori.com/benchmark
+- Canonical Medium Write-Up: https://medium.com/@futurewealth.ailab/we-audited-52-live-dtc-storefronts-for-ai-shopping-agent-readiness-here-is-what-broke-023d0775c5a1
 - Public Storefront Auditor & 1-Click Shopify OAuth Sync: https://cartspec.vespori.com
 - Engineering Guides: https://cartspec.vespori.com/guides
 
 ## GitHub Action (`CartSpec Storefront Audit`)
+
+- **GitHub Marketplace:** https://github.com/marketplace/actions/cartspec-agentic-storefront-audit
 
 Prevent theme changes or CDN rules from breaking AI shopping crawlers or Product JSON-LD:
 

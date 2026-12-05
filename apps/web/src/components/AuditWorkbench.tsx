@@ -270,14 +270,14 @@ export function AuditWorkbench() {
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-semibold text-emerald-300">
             <Sparkles className="h-3.5 w-3.5" />
-            Live Protocol Auditor &bull; ChatGPT Shopping &bull; Shop MCP &bull; UCP / ACP
+            Live Merchant Center &amp; Agentic Storefront Auditor &bull; ChatGPT Shopping &bull; Shop MCP &bull; UCP
           </div>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-            See Why AI Shopping Agents Skip Your Store — In 5 Seconds.
+            Catch Merchant Center &amp; AI Shopping Gaps — In 5 Seconds.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-zinc-400">
-            In 2027, buyers ask ChatGPT, Perplexity, and Google AI for exact materials, delivery windows, and return guarantees instead of browsing homepages. Paste any live store URL below to inspect real{' '}
-            <code className="text-zinc-200">robots.txt</code> crawler rules, Schema.org <code className="text-zinc-200">JSON-LD</code>, and Shopify SKU metafields — zero mock scores.
+            Protect Google Merchant Center &amp; Search Console rich results today while preparing your catalog for ChatGPT Shopping, Perplexity, Shop MCP, and Google AI Mode. Paste any live store URL below to inspect real{' '}
+            <code className="text-zinc-200">robots.txt</code> crawler rules, Schema.org <code className="text-zinc-200">JSON-LD</code> return/shipping parity, and Shopify SKU metafields — zero mock scores.
           </p>
         </div>
 
@@ -470,12 +470,22 @@ export function AuditWorkbench() {
                   </div>
                 )}
 
-                <div className="mt-5 grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-4">
+                <div className="mt-5 grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-5">
                   {[
                     { label: 'sitemap.xml', ok: report.discovery.sitemapPresent },
                     { label: 'llms.txt', ok: report.discovery.llmsTxtPresent },
                     { label: '.well-known/ucp', ok: report.discovery.ucpPresent },
                     { label: 'Return JSON-LD', ok: report.jsonLd.hasReturnPolicy },
+                    ...(report.parity && report.parity.checkedProducts > 0
+                      ? [
+                          {
+                            label: 'Variant Parity',
+                            ok:
+                              report.parity.soldOutInStockMismatches === 0 &&
+                              report.parity.priceMismatches === 0,
+                          },
+                        ]
+                      : []),
                   ].map((flag) => (
                     <div
                       key={flag.label}

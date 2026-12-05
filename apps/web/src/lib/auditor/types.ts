@@ -97,6 +97,12 @@ export interface StoreAuditReport {
     hasPolicyLinks: boolean;
     sampleProductUrlsAudited: string[];
   };
+  parity?: {
+    checkedProducts: number;
+    soldOutInStockMismatches: number;
+    priceMismatches: number;
+    notes: string[];
+  };
   prioritizedFixes: PrioritizedFix[];
   liquidSchemaPatch: string;
 }
