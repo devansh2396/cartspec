@@ -380,10 +380,121 @@ export function buildLiquidSchemaPatch() {
       "applicableCountry": "US",
       "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
       "merchantReturnDays": 30
+    },
+    "shippingDetails": {
+      "@type": "OfferShippingDetails",
+      "shippingRate": {
+        "@type": "MonetaryAmount",
+        "value": "0.00",
+        "currency": {{ cart.currency.iso_code | json }}
+      },
+      "shippingDestination": {
+        "@type": "DefinedRegion",
+        "addressCountry": "US"
+      },
+      "deliveryTime": {
+        "@type": "ShippingDeliveryTime",
+        "handlingTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 0,
+          "maxValue": 1,
+          "unitCode": "DAY"
+        },
+        "transitTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 2,
+          "maxValue": 5,
+          "unitCode": "DAY"
+        }
+      }
     }
   }
 }
 </script>`;
+}
+
+/**
+ * Cross-check rendered HTML JSON-LD Offer availability & prices against live Shopify /products.json variants.
+ */
+export function inspectVariantParity(productPages, products) {
+  let checkedProducts = 0;
+  let soldOutInStockMismatches = 0;
+  let priceMismatches = 0;
+  const notes = [];
+
+  for (const page of Array.isArray(productPages) ? productPages : []) {
+    if (!page?.ok || !page?.text || !page?.url) continue;
+    let handle = '';
+    try {
+      const parts = new URL(page.url).pathname.split('/products/');
+      handle = (parts[1] || '').split('/')[0] || '';
+    } catch {
+      handle = '';
+    }
+    const product = (Array.isArray(products) ? products : []).find((p) => p?.handle && p.handle === handle) || null;
+    if (!product || !Array.isArray(product.variants) || product.variants.length === 0) continue;
+
+    const regex = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+    const nodes = [];
+    let match;
+    while ((match = regex.exec(page.text)) !== null) {
+      const rawJson = match[1].trim();
+      if (!rawJson) continue;
+      try {
+        flattenJsonLdNodes(JSON.parse(rawJson), nodes);
+      } catch {
+        // skip invalid JSON-LD block
+      }
+    }
+
+    const offerNodes = [];
+    for (const node of nodes) {
+      const types = normalizeTypes(node);
+      if (types.includes('Product') || types.includes('ProductGroup')) {
+        const rawOffers = Array.isArray(node.offers) ? node.offers : [node.offers].filter(Boolean);
+        for (const o of rawOffers) {
+          if (o && typeof o === 'object') offerNodes.push(o);
+        }
+      } else if (types.includes('Offer') || types.includes('AggregateOffer')) {
+        offerNodes.push(node);
+      }
+    }
+    if (offerNodes.length === 0) continue;
+
+    checkedProducts += 1;
+    const label = product.title || handle;
+
+    const hasAvailabilityField = product.variants.some((v) => typeof v.available === 'boolean');
+    const allSoldOut = hasAvailabilityField && product.variants.every((v) => v.available === false);
+    const availabilities = offerNodes.map((o) => String(o.availability || '').toLowerCase()).filter(Boolean);
+    if (
+      allSoldOut &&
+      availabilities.some((a) => a.includes('instock')) &&
+      !availabilities.some((a) => a.includes('outofstock'))
+    ) {
+      soldOutInStockMismatches += 1;
+      notes.push(`${label}: all /products.json variants are sold out while JSON-LD Offer declares InStock`);
+    }
+
+    const variantPrices = product.variants
+      .map((v) => Number(String(v.price ?? '').replace(/[^0-9.]/g, '')))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    if (variantPrices.length > 0) {
+      const offerPrices = offerNodes
+        .flatMap((o) => [o.price, o.lowPrice])
+        .map((val) => Number(String(val ?? '').replace(/[^0-9.]/g, '')))
+        .filter((n) => Number.isFinite(n) && n > 0);
+      const mismatchedPrice = offerPrices.find((op) => variantPrices.every((vp) => Math.abs(op - vp) > 0.05));
+      if (mismatchedPrice !== undefined) {
+        priceMismatches += 1;
+        notes.push(
+          `${label}: rendered JSON-LD Offer price (${mismatchedPrice}) differs from /products.json variant prices (${variantPrices.slice(0, 3).join(', ')})`,
+        );
+      }
+    }
+  }
+
+  return { checkedProducts, soldOutInStockMismatches, priceMismatches, notes };
 }
 
 /**

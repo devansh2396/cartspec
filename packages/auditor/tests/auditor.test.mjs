@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   analyzeShopifyCatalog,
+  buildLiquidSchemaPatch,
   computeAgenticScore,
   extractJsonLdSummary,
+  inspectVariantParity,
   isPrivateOrReservedIp,
   normalizeStoreUrl,
   parseRobotsTxt,
@@ -132,4 +134,40 @@ test('computeAgenticScore totals deterministically between 0 and 100', () => {
   });
   assert.equal(result.totalScore, 95);
   assert.equal(result.grade, 'A');
+});
+
+test('inspectVariantParity detects sold-out InStock & price mismatches and Liquid patch includes OfferShippingDetails', () => {
+  const parity = inspectVariantParity(
+    [
+      {
+        ok: true,
+        url: 'https://demo-store.com/products/merino-tee',
+        text: `<script type="application/ld+json">${JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: 'Merino Tee',
+          offers: {
+            '@type': 'Offer',
+            price: '48.00',
+            availability: 'https://schema.org/InStock',
+          },
+        })}</script>`,
+      },
+    ],
+    [
+      {
+        handle: 'merino-tee',
+        title: 'Merino Tee',
+        variants: [{ price: '64.00', available: false }],
+      },
+    ],
+  );
+  assert.equal(parity.checkedProducts, 1);
+  assert.equal(parity.soldOutInStockMismatches, 1);
+  assert.equal(parity.priceMismatches, 1);
+  assert.equal(parity.notes.length, 2);
+
+  const liquidPatch = buildLiquidSchemaPatch();
+  assert.ok(liquidPatch.includes('MerchantReturnPolicy'));
+  assert.ok(liquidPatch.includes('OfferShippingDetails'));
 });

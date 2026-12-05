@@ -1,10 +1,12 @@
 # CartSpec (`cartspec`) — Founder Access & Next Gates
 
-**Updated:** `2026-12-05T13:28:30Z` (`18:58 IST`)  
+**Updated:** `2026-12-05T13:42:00Z` (`19:12 IST`)  
 **Spend:** `$0.00` (`cartspec.vespori.com` subdomain on owned `vespori.com`)  
-**Live Endpoints:** [`https://cartspec.vespori.com/`](https://cartspec.vespori.com/) · [`devansh2396/cartspec`](https://github.com/devansh2396/cartspec) (`prj_MPIv5jcLQrwwnlfhmPtyaeGLtUCO`, commit `ab75e66`)
+**Live Endpoints:** [`https://cartspec.vespori.com/`](https://cartspec.vespori.com/) · [`devansh2396/cartspec`](https://github.com/devansh2396/cartspec) (`prj_MPIv5jcLQrwwnlfhmPtyaeGLtUCO`, commit `0ca39ac`)
 
 ## Completed & Verified End-to-End
+- ✅ **Bottom-of-Funnel `/compare` SEO/GEO Hub (`0ca39ac` Live):** Published `/compare` plus 3 verified comparison pages (`/compare/schema-app`, `/compare/datafeedwatch`, `/compare/screaming-frog`), bringing `/sitemap.xml` to `65` URLs and pushed live to IndexNow (`HTTP 200`).
+- ✅ **AlternativeTo & DevHunt (`$0` Free Listings):** Submitted [CartSpec on AlternativeTo](https://alternativeto.net/software/cartspec/) (`@futurewealth` / `futurewealth.ailab@gmail.com`) and [CartSpec on DevHunt](https://devhunt.org/tool/cartspec) (`@futurewealth_7d2037` / `futurewealth.ailab@gmail.com`, logo + 52-brand screenshot + Maker first comment live).
 - ✅ **Merchant Center Variant Parity & Complete Liquid Patch (`ab75e66` Live):** Added Shopify `/products.json` vs rendered JSON-LD `Offer` availability (`InStock` on sold-out SKU) and price parity detection (`report.parity`), plus `OfferShippingDetails` alongside `MerchantReturnPolicy` in the 1-click Liquid Schema patch.
 - ✅ **Awesome-List Distribution PRs (`$0`):** Opened [`julionc/awesome-shopify#140`](https://github.com/julionc/awesome-shopify/pull/140) (`1,308`★, `awesome-lint` clean) and [`serpapi/awesome-seo-tools#736`](https://github.com/serpapi/awesome-seo-tools/pull/736) (`1,169`★, `GEO / AI Visibility`), both tracked in `check_venture_signals.mjs`.
 - ✅ **Product Hunt Scheduled & SaaSHub Verified (`$0`):** Scheduled standalone [CartSpec Product Hunt launch](https://www.producthunt.com/products/cartspec?launch=cartspec) for **`2026-12-08 12:01 AM PT`** (`@futurewealth1`) and submitted `$0` free verified listing on [SaaSHub](https://www.saashub.com/cartspec) (`shipcraftlabs` / `hello@vespori.com`).
@@ -23,8 +25,8 @@
    - Upload dialog is open on `ShipCraft Labs` (`studio.youtube.com/channel/UCPXIbepHOTU55LQQ-UBwy-A`).
    - Select file: `/Users/dev/Antigravity/Incubator/ventures/cartspec/gtm/social_assets/cartspec-short-9x16.mp4` (`723 KB`, `1080x1920`).
    - Title: `We Audited 52 Top Shopify Stores for ChatGPT Shopping (83% Failed) #shorts` -> **No, it's not made for kids** -> **Public** -> **Publish**.
-2. **Optional — Add `vespori.com` Migadu Mailbox Password (`~/.config/incubator-studio/smtp.env`, `$0`):**
-   - `vespori.com` SPF, DKIM (`key1._domainkey`), and DMARC are already verified in Cloudflare DNS, while `~/.config/incubator-studio/smtp.env` currently holds only `devansh@craops.dev`. Adding `hello@vespori.com` unlocks `studio/scripts/send_branded_smtp.mjs` for 5–10/day bespoke agency teardowns in `gtm/agency_teardown_kit.md`.
+2. **Add `hello@vespori.com` Password to Dedicated Env File ([vespori_smtp.env](file:///Users/dev/.config/incubator-studio/vespori_smtp.env), `15 sec`, `$0`):**
+   - Created `chmod 600` file `/Users/dev/.config/incubator-studio/vespori_smtp.env` (`SMTP_HOST=smtp.migadu.com`, `SMTP_PORT=465`, `SMTP_USER=hello@vespori.com`, `SMTP_FROM_EMAIL=hello@vespori.com`). Paste your `hello@vespori.com` Migadu mailbox password after `SMTP_PASS=` to send bespoke Shopify agency teardowns via `node studio/scripts/send_branded_smtp.mjs --env-file ~/.config/incubator-studio/vespori_smtp.env`.
 3. **Optional — Dev.to Appeal (`https://dev.to/appeal`) & LinkedIn Monthly Page Invites (`2 min`):**
    - Dev.to `@shipcraftlabs` (`403`) is appealed separately (canonical benchmark is already live on Medium).
    - Invite targeted Shopify/e-commerce contacts to follow `ShipCraft Labs` (`145544195`) to unlock LinkedIn Page Newsletters.

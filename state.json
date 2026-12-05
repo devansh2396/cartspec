@@ -9,7 +9,7 @@
   "custom_domain": "cartspec.vespori.com",
   "github_repo": "https://github.com/devansh2396/cartspec",
   "vercel_project_id": "prj_MPIv5jcLQrwwnlfhmPtyaeGLtUCO",
-  "vercel_deployment_commit": "ab75e66",
+  "vercel_deployment_commit": "0ca39ac",
   "vercel_blob_store_id": "store_XhXyT6AzuuROymqg",
   "npm_package": "cartspec",
   "npm_version": "0.1.0",
@@ -25,6 +25,11 @@
   "product_hunt_url": "https://www.producthunt.com/products/cartspec?launch=cartspec",
   "saashub_status": "submitted_free_verified_pending_approval",
   "saashub_url": "https://www.saashub.com/cartspec",
+  "alternativeto_status": "submitted_free_normal_queue",
+  "alternativeto_url": "https://alternativeto.net/software/cartspec/",
+  "devhunt_status": "submitted_free_live_tool_page",
+  "devhunt_url": "https://devhunt.org/tool/cartspec",
+  "compare_pages_published": 3,
   "indexnow_submitted": true,
   "gsc_sitemap_submitted": true,
   "paddle_website_approval": "approved",
@@ -63,7 +68,7 @@
     "https://lnkd.in/p/ep6a42NZ"
   ],
   "linkedin_newsletter_locked": true,
-  "sitemap_urls": 61,
+  "sitemap_urls": 65,
   "audit_pages_published": 52,
   "shopify_gdpr_webhooks_live": true,
   "shopify_theme_extension_scaffolded": true,
@@ -79,5 +84,5 @@
   },
   "capital_spent_usd": 0,
   "validation_gate_date": "2026-12-12",
-  "last_updated": "2026-12-05T13:28:30.000Z"
+  "last_updated": "2026-12-05T13:56:00.000Z"
 }

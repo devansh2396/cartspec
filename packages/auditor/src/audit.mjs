@@ -3,6 +3,7 @@ import {
   buildLiquidSchemaPatch,
   computeAgenticScore,
   extractJsonLdSummary,
+  inspectVariantParity,
   parseRobotsTxt,
 } from './parsers.mjs';
 import { normalizeStoreUrl, safeFetchText } from './ssrf.mjs';
@@ -78,13 +79,18 @@ export async function auditStorefront(rawStoreUrl) {
 
   const productUrls = extractSampleProductUrls(homeRes.text, parsedProductsJson, origin);
   const productPages = await Promise.all(
-    productUrls.map((u) => safeFetchText(u, { accept: 'text/html' }).catch(() => ({ ok: false, status: 0, text: '' }))),
+    productUrls.map((u) =>
+      safeFetchText(u, { accept: 'text/html' })
+        .then((r) => ({ ...r, url: r.url || u }))
+        .catch(() => ({ ok: false, status: 0, url: u, text: '' })),
+    ),
   );
 
   const combinedHtmlForJsonLd = [homeRes.text, ...productPages.map((p) => p.text)].join('\n');
   const robots = parseRobotsTxt(robotsRes.ok ? robotsRes.text : '');
   const jsonLd = extractJsonLdSummary(combinedHtmlForJsonLd);
   const catalog = analyzeShopifyCatalog(parsedProductsJson, domain);
+  const parity = inspectVariantParity(productPages, parsedProductsJson?.products || []);
 
   const lowerHome = String(homeRes.text || '').toLowerCase();
   const isShopify =
@@ -110,6 +116,13 @@ export async function auditStorefront(rawStoreUrl) {
   const scoring = computeAgenticScore({ robots, jsonLd, catalog, discovery, htmlSignals });
 
   const prioritizedFixes = [];
+  if (parity.soldOutInStockMismatches > 0 || parity.priceMismatches > 0) {
+    prioritizedFixes.push({
+      severity: 'critical',
+      title: `Fix ${parity.soldOutInStockMismatches + parity.priceMismatches} Variant Price/Availability Mismatch(es) in Product JSON-LD`,
+      detail: `Rendered JSON-LD differs from live Shopify /products.json variant states (${parity.notes.slice(0, 2).join('; ')}), risking Google Merchant Center & ChatGPT Shopping disapprovals.`,
+    });
+  }
   if (robots.blockedCount > 0) {
     prioritizedFixes.push({
       severity: 'critical',
@@ -167,6 +180,7 @@ export async function auditStorefront(rawStoreUrl) {
     catalog,
     discovery,
     htmlSignals,
+    parity,
     prioritizedFixes,
     liquidSchemaPatch: buildLiquidSchemaPatch(),
   };

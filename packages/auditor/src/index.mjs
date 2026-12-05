@@ -6,6 +6,7 @@ export {
   buildShopifyMetafieldCsv,
   computeAgenticScore,
   extractJsonLdSummary,
+  inspectVariantParity,
   parseRobotsTxt,
   stripHtml,
 } from './parsers.mjs';
