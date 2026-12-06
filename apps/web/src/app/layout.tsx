@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import Link from 'next/link';
 import Script from 'next/script';
+import { PostHogProvider } from '@/components/PostHogProvider';
 import { CONTACT_EMAIL, SITE_URL } from '@/lib/site';
 import './globals.css';
 
@@ -133,6 +134,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </footer>
         <Script src="https://cdn.paddle.com/paddle/v2/paddle.js" strategy="afterInteractive" />
+        <PostHogProvider />
       </body>
     </html>
   );

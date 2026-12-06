@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { StoreAuditReport } from '@/lib/auditor/types';
 import type { ShopifyAdminCatalogReport } from '@/lib/shopify/auth';
+import { captureEvent } from '@/lib/posthog';
 import { CONTACT_EMAIL, PADDLE_CLIENT_TOKEN, PADDLE_PRICE_IDS, PRICING_PLANS, SITE_URL } from '@/lib/site';
 
 declare global {
@@ -94,6 +95,12 @@ export function AuditWorkbench() {
       } else {
         setReport(data.report);
         setLeadStoreUrl(data.report.origin);
+        captureEvent('cartspec_audit_run', {
+          domain: data.report.domain,
+          platform: data.report.platform,
+          score: data.report.score,
+          grade: data.report.grade,
+        });
       }
     } catch {
       setError('Network error while inspecting storefront.');
@@ -142,6 +149,7 @@ export function AuditWorkbench() {
       setAdminError('Enter your store domain, e.g. cartspec-dev.myshopify.com.');
       return;
     }
+    captureEvent('cartspec_shopify_oauth_started', { shopDomain: cleaned });
     window.location.href = `/api/shopify/install?shop=${encodeURIComponent(cleaned)}`;
   }
 
@@ -193,6 +201,10 @@ export function AuditWorkbench() {
 
   function openPaddleCheckout(planId: 'pro' | 'scale') {
     setLeadPlan(planId);
+    captureEvent('cartspec_checkout_opened', {
+      plan: planId,
+      storeDomain: report?.domain || leadStoreUrl || '',
+    });
     const priceId = planId === 'pro' ? PADDLE_PRICE_IDS.pro : PADDLE_PRICE_IDS.scale;
     if (typeof window !== 'undefined' && window.Paddle && PADDLE_CLIENT_TOKEN && priceId) {
       try {
@@ -276,6 +288,11 @@ export function AuditWorkbench() {
         setLeadNotice({ ok: false, msg: json.error || 'Unable to save request.' });
       } else {
         setLeadNotice({ ok: true, msg: json.message || 'Founding request saved!' });
+        captureEvent('cartspec_lead_submitted', {
+          plan: leadPlan,
+          storeUrl: leadStoreUrl || storeInput,
+          skuCount: leadSkuCount,
+        });
         setLeadEmail('');
       }
     } catch {
@@ -311,6 +328,10 @@ export function AuditWorkbench() {
           msg:
             json.message ||
             `Saved! We will send the full SKU diff + weekly regression alert for ${report.domain} from ${CONTACT_EMAIL}.`,
+        });
+        captureEvent('cartspec_inline_lead_submitted', {
+          plan: 'free-weekly-alert',
+          storeDomain: report.domain,
         });
         setInlineEmail('');
       }

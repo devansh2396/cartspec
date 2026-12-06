@@ -3,11 +3,11 @@ import type { NextConfig } from 'next';
 
 const CSP_DIRECTIVES = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://cdn.paddle.com https://buy.paddle.com https://sandbox-cdn.paddle.com https://public.profitwell.com https://js.stripe.com",
+  "script-src 'self' 'unsafe-inline' https://cdn.paddle.com https://buy.paddle.com https://sandbox-cdn.paddle.com https://public.profitwell.com https://js.stripe.com https://us-assets.i.posthog.com https://eu-assets.i.posthog.com",
   "style-src 'self' 'unsafe-inline' https://cdn.paddle.com https://fonts.googleapis.com",
   "img-src 'self' data: blob: https://*.paddle.com",
   "font-src 'self' data: https://fonts.gstatic.com https://cdn.paddle.com",
-  "connect-src 'self' https://*.paddle.com https://*.profitwell.com https://api.stripe.com https://r.stripe.com",
+  "connect-src 'self' https://*.paddle.com https://*.profitwell.com https://api.stripe.com https://r.stripe.com https://us.i.posthog.com https://us-assets.i.posthog.com https://eu.i.posthog.com https://eu-assets.i.posthog.com",
   "frame-src 'self' https://buy.paddle.com https://sandbox-buy.paddle.com https://js.stripe.com https://hooks.stripe.com",
   "frame-ancestors 'self'",
   "base-uri 'self'",
