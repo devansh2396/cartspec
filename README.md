@@ -1,8 +1,10 @@
 # CartSpec
 
+[![CartSpec Benchmark Example — Tecovas](https://cartspec.vespori.com/api/badge?store=tecovas.com)](https://cartspec.vespori.com/audit/tecovas.com)
+
 **Agentic Storefront Protocol Auditor & Catalog Optimizer** for Shopify and modern e-commerce storefronts (`https://cartspec.vespori.com`).
 
-Built by [ShipCraft Labs](https://vespori.com) (`hello@vespori.com`), CartSpec audits live stores deterministically for compatibility with AI shopping agents (ChatGPT Shopping / `OAI-SearchBot`, Perplexity / `PerplexityBot`, Google AI Mode / UCP, Shop MCP, ClaudeBot) and applies 1-click reversible Shopify Admin GraphQL metafields.
+Built by [ShipCraft Labs](https://vespori.com) (`devansh@vespori.com`), CartSpec audits live stores deterministically for compatibility with AI shopping agents (ChatGPT Shopping / `OAI-SearchBot`, Perplexity / `PerplexityBot`, Google AI Mode / UCP, Shop MCP, ClaudeBot) and applies 1-click reversible Shopify Admin GraphQL metafields.
 
 ## Quickstart (`npx` CLI)
 
@@ -10,6 +12,16 @@ Built by [ShipCraft Labs](https://vespori.com) (`hello@vespori.com`), CartSpec a
 npx cartspec audit allbirds.com
 npx cartspec audit tecovas.com --json
 ```
+
+## Install as an AI Agent Skill (`SKILL.md`)
+
+Use [`skills/cartspec-shopify-audit/SKILL.md`](skills/cartspec-shopify-audit/SKILL.md) with Claude Code, Cursor, Codex, or Gemini CLI so your coding agent can audit live storefronts, catch `InStock`/`/products.json` Offer mismatches, and generate safe Liquid JSON-LD patches automatically.
+
+## Video Walkthroughs
+
+- Full 16:9 Product Walkthrough: https://www.youtube.com/watch?v=2KWYHt1HDRM
+- 52-Brand DTC Readiness Short: https://www.youtube.com/shorts/ydCAGpSwzms
+- Shopify `InStock` Parity Teardown Short: https://www.youtube.com/shorts/qaRCfGGMwG4
 
 ## Live 52-Brand DTC Benchmark & Playbooks
 
@@ -31,7 +43,7 @@ jobs:
   cartspec:
     runs-on: ubuntu-latest
     steps:
-      - uses: devansh2396/cartspec@v0.1.0
+      - uses: devansh2396/cartspec@v0.1.1
         with:
           store: allbirds.com
           min_score: 70

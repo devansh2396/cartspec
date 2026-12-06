@@ -5,7 +5,7 @@ export const SITE_URL = (
     : 'https://cartspec.vespori.com')
 ).replace(/\/+$/, '');
 
-export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@vespori.com';
+export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'devansh@vespori.com';
 export const INDEXNOW_KEY = '8f2a9c4e1b7d4039a5c6e2f8b1d4a7c9';
 export const PADDLE_CLIENT_TOKEN = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || '';
 export const PADDLE_PRICE_IDS = {

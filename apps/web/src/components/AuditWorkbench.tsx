@@ -42,7 +42,8 @@ const SAMPLE_STORES = ['allbirds.com', 'gymshark.com', 'ridge.com'];
 
 export function AuditWorkbench() {
   const searchParams = useSearchParams();
-  const initialStoreParam = searchParams.get('store') || '';
+  const initialStoreParam = searchParams.get('store') || searchParams.get('domain') || '';
+  const isProductHuntRef = (searchParams.get('ref') || '').toLowerCase() === 'producthunt';
   const shopifyConnectedParam = searchParams.get('shopify_connected') || '';
   const checkoutSuccess = searchParams.get('checkout') === 'success';
 
@@ -70,6 +71,11 @@ export function AuditWorkbench() {
   const [honeypot, setHoneypot] = useState('');
   const [leadSaving, setLeadSaving] = useState(false);
   const [leadNotice, setLeadNotice] = useState<{ ok: boolean; msg: string } | null>(null);
+
+  // Inline Post-Audit Email Capture
+  const [inlineEmail, setInlineEmail] = useState('');
+  const [inlineSaving, setInlineSaving] = useState(false);
+  const [inlineNotice, setInlineNotice] = useState<{ ok: boolean; msg: string } | null>(null);
 
   async function runAudit(targetDomain: string) {
     const clean = targetDomain.trim();
@@ -279,10 +285,56 @@ export function AuditWorkbench() {
     }
   }
 
+  async function handleInlineLeadSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!report) return;
+    setInlineSaving(true);
+    setInlineNotice(null);
+    try {
+      const res = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: inlineEmail,
+          storeUrl: report.origin,
+          plan: 'free-weekly-alert',
+          skuCount: String(report.catalog?.sampledProducts || 'public-audit'),
+          companyWebsite: honeypot,
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; message?: string; error?: string };
+      if (!res.ok) {
+        setInlineNotice({ ok: false, msg: json.error || 'Please enter a valid work email.' });
+      } else {
+        setInlineNotice({
+          ok: true,
+          msg:
+            json.message ||
+            `Saved! We will send the full SKU diff + weekly regression alert for ${report.domain} from ${CONTACT_EMAIL}.`,
+        });
+        setInlineEmail('');
+      }
+    } catch {
+      setInlineNotice({ ok: false, msg: `Network error saving alert. Email ${CONTACT_EMAIL}.` });
+    } finally {
+      setInlineSaving(false);
+    }
+  }
+
   return (
     <div className="space-y-20 pb-24">
       {/* Hero + Real-Time Storefront Auditor */}
       <section id="auditor" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 sm:pt-16">
+        {isProductHuntRef && (
+          <div className="mb-6 flex flex-col justify-between gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-5 py-3.5 text-xs text-emerald-100 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-2.5">
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              <p>
+                <span className="font-bold text-white">Welcome Product Hunt!</span> Paste any live store below for a free 5-second AI shopping audit, or drop your domain in the PH thread for a live teardown.
+              </p>
+            </div>
+          </div>
+        )}
         {checkoutSuccess && (
           <div className="mb-6 flex flex-col justify-between gap-3 rounded-2xl border border-emerald-500/50 bg-emerald-500/15 px-5 py-4 text-xs text-emerald-100 sm:flex-row sm:items-center">
             <div className="flex items-start gap-2.5">
@@ -661,8 +713,53 @@ export function AuditWorkbench() {
                 </div>
               )}
 
+              {/* Inline Post-Audit Email Capture */}
+              <div className="mt-6 rounded-xl border border-emerald-500/35 bg-zinc-950/90 p-4">
+                <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+                  <div className="max-w-lg">
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                      Free Post-Audit Report &amp; Alert
+                    </div>
+                    <p className="mt-1 text-xs text-zinc-200">
+                      Email me this full SKU diff + free weekly regression check for{' '}
+                      <span className="font-mono font-semibold text-white">{report.domain}</span>
+                    </p>
+                  </div>
+                  <form onSubmit={handleInlineLeadSubmit} className="flex flex-1 flex-col gap-2 sm:flex-row sm:justify-end">
+                    <input
+                      type="email"
+                      required
+                      value={inlineEmail}
+                      onChange={(e) => setInlineEmail(e.target.value)}
+                      placeholder="you@yourstore.com"
+                      aria-label="Email for full SKU diff and weekly regression alert"
+                      className="w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none sm:max-w-xs"
+                    />
+                    <button
+                      type="submit"
+                      disabled={inlineSaving}
+                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-xs font-bold text-emerald-950 transition hover:bg-emerald-400 disabled:opacity-60"
+                    >
+                      {inlineSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                      {inlineSaving ? 'Sending...' : 'Send Report Free'}
+                    </button>
+                  </form>
+                </div>
+                {inlineNotice && (
+                  <div
+                    className={`mt-2.5 rounded-lg border px-3 py-2 text-xs ${
+                      inlineNotice.ok
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+                        : 'border-red-500/40 bg-red-500/10 text-red-200'
+                    }`}
+                  >
+                    {inlineNotice.msg}
+                  </div>
+                )}
+              </div>
+
               {/* Post-Audit Paid Conversion Bridge */}
-              <div className="mt-6 grid gap-4 border-t border-zinc-800 pt-5 md:grid-cols-2">
+              <div className="mt-4 grid gap-4 border-t border-zinc-800 pt-5 md:grid-cols-2">
                 <div className="flex flex-col justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
                   <div>
                     <div className="flex items-center justify-between gap-2">
