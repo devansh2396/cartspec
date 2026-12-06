@@ -49,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {
         '@type': 'SoftwareApplication',
         name: 'CartSpec',
-        softwareVersion: '0.1.0',
+        softwareVersion: '0.1.2',
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'Web, Shopify, CLI',
         url: SITE_URL,
