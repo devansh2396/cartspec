@@ -16,6 +16,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Terminal,
 } from 'lucide-react';
 import type { StoreAuditReport } from '@/lib/auditor/types';
 import type { ShopifyAdminCatalogReport } from '@/lib/shopify/auth';
@@ -44,7 +45,9 @@ const SAMPLE_STORES = ['allbirds.com', 'gymshark.com', 'ridge.com'];
 export function AuditWorkbench() {
   const searchParams = useSearchParams();
   const initialStoreParam = searchParams.get('store') || searchParams.get('domain') || '';
-  const isProductHuntRef = (searchParams.get('ref') || '').toLowerCase() === 'producthunt';
+  const refParam = (searchParams.get('ref') || '').toLowerCase();
+  const isProductHuntRef = refParam === 'producthunt';
+  const isHackerNewsRef = refParam === 'hn' || refParam === 'hackernews' || refParam === 'showhn';
   const shopifyConnectedParam = searchParams.get('shopify_connected') || '';
   const checkoutSuccess = searchParams.get('checkout') === 'success';
 
@@ -55,6 +58,7 @@ export function AuditWorkbench() {
   const [copiedPatch, setCopiedPatch] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [copiedBadge, setCopiedBadge] = useState(false);
+  const [copiedCli, setCopiedCli] = useState(false);
 
   // Shopify Admin GraphQL OAuth Sync
   const [shopifyDomain, setShopifyDomain] = useState(shopifyConnectedParam || '');
@@ -255,6 +259,7 @@ export function AuditWorkbench() {
     if (!report) return;
     const shareUrl = `${window.location.origin}/?store=${encodeURIComponent(report.domain)}`;
     await navigator.clipboard.writeText(shareUrl);
+    captureEvent('cartspec_share_copied', { domain: report.domain, score: report.score });
     setCopiedShare(true);
     setTimeout(() => setCopiedShare(false), 2000);
   }
@@ -263,8 +268,18 @@ export function AuditWorkbench() {
     if (!report) return;
     const badgeMd = `[![CartSpec Score](${SITE_URL}/api/badge?store=${encodeURIComponent(report.domain)})](${SITE_URL}/?store=${encodeURIComponent(report.domain)})`;
     await navigator.clipboard.writeText(badgeMd);
+    captureEvent('cartspec_badge_copied', { domain: report.domain, score: report.score });
     setCopiedBadge(true);
     setTimeout(() => setCopiedBadge(false), 2000);
+  }
+
+  async function handleCopyCliCommand() {
+    if (!report) return;
+    const cliCmd = `npx cartspec audit ${report.domain} --min-score 75`;
+    await navigator.clipboard.writeText(cliCmd);
+    captureEvent('cartspec_cli_copied', { domain: report.domain });
+    setCopiedCli(true);
+    setTimeout(() => setCopiedCli(false), 2000);
   }
 
   async function handleLeadSubmit(e: FormEvent) {
@@ -352,6 +367,16 @@ export function AuditWorkbench() {
               <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
               <p>
                 <span className="font-bold text-white">Welcome Product Hunt!</span> Paste any live store below for a free 5-second AI shopping audit, or drop your domain in the PH thread for a live teardown.
+              </p>
+            </div>
+          </div>
+        )}
+        {isHackerNewsRef && (
+          <div className="mb-6 flex flex-col justify-between gap-2 rounded-2xl border border-zinc-700 bg-zinc-900/90 px-5 py-3.5 text-xs text-zinc-200 sm:flex-row sm:items-center">
+            <div className="flex items-start gap-2.5">
+              <Terminal className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+              <p>
+                <span className="font-bold text-white">Welcome Hacker News</span> — deterministic AI storefront auditor (MIT CLI + JSON-LD vs <code className="font-mono text-emerald-300">/products.json</code> parity engine, zero signup). Try <code className="font-mono text-emerald-300">npx cartspec audit allbirds.com</code> or paste any domain below.
               </p>
             </div>
           </div>
@@ -470,6 +495,14 @@ export function AuditWorkbench() {
                     >
                       {copiedBadge ? <Check className="h-3 w-3 text-emerald-400" /> : <Code2 className="h-3 w-3" />}
                       {copiedBadge ? 'Badge Markdown Copied' : 'Copy Score Badge (MD)'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyCliCommand}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-emerald-500/60"
+                    >
+                      {copiedCli ? <Check className="h-3 w-3 text-emerald-400" /> : <Terminal className="h-3 w-3" />}
+                      {copiedCli ? 'CLI Command Copied' : 'Copy CLI Command'}
                     </button>
                   </div>
                 </div>

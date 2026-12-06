@@ -1,9 +1,13 @@
 import benchmarkData from '@/data/benchmark_2026_12.json';
 import { auditStorefront, normalizeStoreUrl } from '@/lib/auditor/engine';
+import { createSlidingWindowLimiter, createTtlCache, extractClientIp } from '@/lib/request-guard';
 import { SITE_URL } from '@/lib/site';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
+
+const badgeLiveLimiter = createSlidingWindowLimiter({ maxRequests: 30, windowMs: 60_000 });
+const badgeScoreCache = createTtlCache<{ score: number; grade: string }>({ ttlMs: 10 * 60_000, maxEntries: 200 });
 
 function escapeXml(str: string): string {
   return String(str)
@@ -80,11 +84,28 @@ export async function GET(request: Request) {
     }
   }
 
+  if (score === null && !forceLive) {
+    const ttlHit = badgeScoreCache.get(domain);
+    if (ttlHit) {
+      score = ttlHit.score;
+      grade = ttlHit.grade;
+    }
+  }
+
   if (score === null) {
+    const rateCheck = badgeLiveLimiter.check(extractClientIp(request));
+    if (!rateCheck.allowed) {
+      const limitedSvg = renderBadgeSvg('CartSpec Score', 'Rate Limited', '#71717a');
+      return new Response(limitedSvg, {
+        status: 200,
+        headers: { ...headers, 'Cache-Control': 'no-store' },
+      });
+    }
     try {
       const report = await auditStorefront(domain);
       score = report.score;
       grade = report.grade;
+      badgeScoreCache.set(domain, { score, grade });
     } catch {
       const errSvg = renderBadgeSvg('CartSpec Score', 'Unreachable', '#71717a');
       return new Response(errSvg, {

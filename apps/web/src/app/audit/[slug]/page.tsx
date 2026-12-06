@@ -12,10 +12,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const decoded = decodeURIComponent(slug).toLowerCase();
   const brand = benchmarkData.brands.find((b) => b.domain === decoded);
   if (!brand) return {};
+  const title = `${brand.brand} (${brand.domain}) AI Shopping Readiness Audit — ${brand.score}/100`;
+  const description = `Live ChatGPT Shopping, Perplexity & Shopify Schema audit for ${brand.brand} (${brand.domain}): ${brand.score}/100 (Grade ${brand.grade}), MerchantReturnPolicy=${brand.hasReturnPolicy ? 'PASS' : 'MISSING'}, OfferShippingDetails=${brand.hasShippingDetails ? 'PASS' : 'MISSING'}.`;
+  const ogImageUrl = `${SITE_URL}/api/og?store=${encodeURIComponent(brand.domain)}`;
   return {
-    title: `${brand.brand} (${brand.domain}) AI Shopping Readiness Audit — ${brand.score}/100`,
-    description: `Live ChatGPT Shopping, Perplexity & Shopify Schema audit for ${brand.brand} (${brand.domain}): ${brand.score}/100 (Grade ${brand.grade}), MerchantReturnPolicy=${brand.hasReturnPolicy ? 'PASS' : 'MISSING'}, OfferShippingDetails=${brand.hasShippingDetails ? 'PASS' : 'MISSING'}.`,
+    title,
+    description,
     alternates: { canonical: `${SITE_URL}/audit/${brand.domain}` },
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_URL}/audit/${brand.domain}`,
+      images: [{ url: ogImageUrl, width: 1200, height: 630, alt: `${brand.brand} CartSpec Scorecard` }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImageUrl],
+    },
   };
 }
 
