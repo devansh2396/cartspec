@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import {
   analyzeShopifyCatalog,
   buildLiquidSchemaPatch,
@@ -170,4 +173,20 @@ test('inspectVariantParity detects sold-out InStock & price mismatches and Liqui
   const liquidPatch = buildLiquidSchemaPatch();
   assert.ok(liquidPatch.includes('MerchantReturnPolicy'));
   assert.ok(liquidPatch.includes('OfferShippingDetails'));
+});
+
+const CLI_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'cartspec.mjs');
+
+test('cartspec CLI --help displays --min-score usage', () => {
+  const res = spawnSync('node', [CLI_PATH, '--help'], { encoding: 'utf8' });
+  assert.equal(res.status, 0);
+  assert.ok(res.stdout.includes('Usage: cartspec audit <store-domain> [--json] [--min-score <0-100>]'));
+});
+
+test('cartspec CLI validates --min-score range cleanly with exit code 2', () => {
+  for (const badVal of ['abc', '-5', '150']) {
+    const res = spawnSync('node', [CLI_PATH, 'audit', 'allbirds.com', `--min-score=${badVal}`], { encoding: 'utf8' });
+    assert.equal(res.status, 2);
+    assert.ok(res.stderr.includes('invalid --min-score'));
+  }
 });
