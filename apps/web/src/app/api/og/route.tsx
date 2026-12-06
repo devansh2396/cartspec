@@ -72,6 +72,7 @@ export async function GET(request: Request) {
           {platform ? (
             <div
               style={{
+                display: 'flex',
                 fontSize: '18px',
                 color: '#A1A1AA',
                 border: '1px solid #27272A',
@@ -86,13 +87,13 @@ export async function GET(request: Request) {
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '40px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: score !== null ? '760px' : '960px' }}>
-            <div style={{ fontSize: '20px', color: '#34D399', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+            <div style={{ display: 'flex', fontSize: '20px', color: '#34D399', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
               AI Shopping Readiness Scorecard
             </div>
-            <div style={{ fontSize: '52px', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.03em' }}>
+            <div style={{ display: 'flex', fontSize: '52px', fontWeight: 800, lineHeight: 1.08, letterSpacing: '-0.03em' }}>
               {titleText}
             </div>
-            <div style={{ fontSize: '23px', color: '#A1A1AA', lineHeight: 1.35 }}>
+            <div style={{ display: 'flex', fontSize: '23px', color: '#A1A1AA', lineHeight: 1.35 }}>
               {statusLine}
             </div>
           </div>
@@ -111,13 +112,13 @@ export async function GET(request: Request) {
                 border: `2px solid ${scoreColor}`,
               }}
             >
-              <div style={{ fontSize: '74px', fontWeight: 800, color: scoreColor, lineHeight: 1 }}>
-                {score}
+              <div style={{ display: 'flex', fontSize: '74px', fontWeight: 800, color: scoreColor, lineHeight: 1 }}>
+                {`${score}`}
               </div>
-              <div style={{ fontSize: '20px', color: '#D4D4D8', marginTop: '6px' }}>out of 100</div>
+              <div style={{ display: 'flex', fontSize: '20px', color: '#D4D4D8', marginTop: '6px' }}>out of 100</div>
               {grade ? (
-                <div style={{ fontSize: '18px', fontWeight: 700, color: scoreColor, marginTop: '8px' }}>
-                  GRADE {grade}
+                <div style={{ display: 'flex', fontSize: '18px', fontWeight: 700, color: scoreColor, marginTop: '8px' }}>
+                  {`GRADE ${grade}`}
                 </div>
               ) : null}
             </div>
@@ -125,7 +126,7 @@ export async function GET(request: Request) {
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '20px', color: '#34D399' }}>
-          <span>Run live storefront audit &bull; Metafield CSV &amp; Liquid JSON-LD patch</span>
+          <span>{`Run live storefront audit • Metafield CSV & Liquid JSON-LD patch`}</span>
           <span>cartspec.vespori.com</span>
         </div>
       </div>
