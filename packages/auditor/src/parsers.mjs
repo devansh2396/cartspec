@@ -498,9 +498,84 @@ export function inspectVariantParity(productPages, products) {
 }
 
 /**
+ * Classify audit evidence into 4 explicit agent states (Tim Urista / agent reconciliation model):
+ *   1. verifiedFacts: machine-readable data verified consistent with checkout/catalog truth
+ *   2. contradictions: machine-readable schema disagrees with live /products.json state (reconcile!)
+ *   3. humanPolicyFallbacks: structured JSON-LD policy absent, human-readable policy exists (fallback/unknown)
+ *   4. missingFields: neither structured markup nor human fallback exists
+ */
+export function classifyEvidenceTaxonomy({ jsonLd, htmlSignals, parity, catalog }) {
+  const verifiedFacts = [];
+  const contradictions = [];
+  const humanPolicyFallbacks = [];
+  const missingFields = [];
+
+  const safeParity = parity || { checkedProducts: 0, soldOutInStockMismatches: 0, priceMismatches: 0, notes: [] };
+  const safeHtml = htmlSignals || {};
+
+  if (jsonLd?.productCount > 0) {
+    if (safeParity.checkedProducts > 0 && safeParity.soldOutInStockMismatches === 0 && safeParity.priceMismatches === 0) {
+      verifiedFacts.push(`Offer price & availability match live /products.json (${safeParity.checkedProducts} PDP(s) verified)`);
+    } else if (jsonLd.hasOfferPrice && safeParity.priceMismatches === 0) {
+      verifiedFacts.push('Product & Offer price present in JSON-LD');
+    }
+  } else {
+    missingFields.push('Product / Offer JSON-LD schema');
+  }
+
+  if (safeParity.soldOutInStockMismatches > 0) {
+    contradictions.push(
+      `Sold-out InStock mismatch (${safeParity.soldOutInStockMismatches}): JSON-LD declares InStock while /products.json variants are sold out`,
+    );
+  }
+  if (safeParity.priceMismatches > 0) {
+    contradictions.push(
+      `Offer price drift (${safeParity.priceMismatches}): JSON-LD price disagrees with live /products.json variant price`,
+    );
+  }
+
+  if (jsonLd?.hasReturnPolicy) {
+    verifiedFacts.push('MerchantReturnPolicy JSON-LD present');
+  } else if (safeHtml.hasPolicyLinks) {
+    humanPolicyFallbacks.push('Return policy HTML link present, but MerchantReturnPolicy JSON-LD is absent (explicit unknown until parsed)');
+  } else {
+    missingFields.push('MerchantReturnPolicy (no JSON-LD or HTML policy link detected)');
+  }
+
+  if (jsonLd?.hasShippingDetails) {
+    verifiedFacts.push('OfferShippingDetails JSON-LD present');
+  } else if (safeHtml.hasPolicyLinks) {
+    humanPolicyFallbacks.push('Shipping/policy HTML reference present, but OfferShippingDetails JSON-LD is absent (fallback required)');
+  } else {
+    missingFields.push('OfferShippingDetails (no JSON-LD or HTML shipping reference detected)');
+  }
+
+  if (jsonLd?.hasGtinOrSku) {
+    verifiedFacts.push('Product SKU / GTIN identifier present in JSON-LD');
+  } else if (catalog?.isShopifyProductsJson && catalog?.summary?.missingBarcode > 0) {
+    missingFields.push(`GTIN / UPC barcodes missing on ${catalog.summary.missingBarcode} sampled SKU(s)`);
+  } else {
+    missingFields.push('Product SKU / GTIN identifier');
+  }
+
+  return {
+    verifiedFacts,
+    contradictions,
+    humanPolicyFallbacks,
+    missingFields,
+    summary: {
+      verifiedCount: verifiedFacts.length,
+      contradictionCount: contradictions.length,
+      fallbackCount: humanPolicyFallbacks.length,
+      missingCount: missingFields.length,
+    },
+  };
+}
+
+/**
  * Compute weighted 0-100 Agentic Storefront Readiness score with concrete layer diagnostics.
  */
-export function computeAgenticScore({ robots, jsonLd, catalog, discovery, htmlSignals }) {
+export function computeAgenticScore({ robots, jsonLd, catalog, discovery, htmlSignals, parity }) {
   // 1. AI Shopping Bot Access (20 pts)
   const coreBots = robots.bots.filter((b) =>
     ['OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Google-Extended'].includes(b.agent),
@@ -541,10 +616,13 @@ export function computeAgenticScore({ robots, jsonLd, catalog, discovery, htmlSi
   if (htmlSignals.hasCanonical) storefrontPoints += 3;
   if (htmlSignals.hasMetaDescription) storefrontPoints += 2;
 
-  const totalScore = Math.min(
-    100,
-    botPoints + schemaPoints + policyPoints + catalogPoints + discoveryPoints + storefrontPoints,
+  const contradictionPenalty = Math.min(
+    15,
+    (parity?.soldOutInStockMismatches > 0 ? 8 : 0) + (parity?.priceMismatches > 0 ? 7 : 0),
   );
+
+  const rawScore = botPoints + schemaPoints + policyPoints + catalogPoints + discoveryPoints + storefrontPoints;
+  const totalScore = Math.max(0, Math.min(100, rawScore - contradictionPenalty));
 
   const grade =
     totalScore >= 85 ? 'A' : totalScore >= 70 ? 'B' : totalScore >= 55 ? 'C' : totalScore >= 40 ? 'D' : 'F';
@@ -552,6 +630,7 @@ export function computeAgenticScore({ robots, jsonLd, catalog, discovery, htmlSi
   return {
     totalScore,
     grade,
+    contradictionPenalty,
     breakdown: [
       { key: 'bots', label: 'AI Shopping Bot Access (robots.txt)', score: botPoints, max: 20 },
       { key: 'schema', label: 'Product & Offer Schema (JSON-LD + GTIN)', score: schemaPoints, max: 25 },

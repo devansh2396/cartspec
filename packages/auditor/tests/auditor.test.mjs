@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import {
   analyzeShopifyCatalog,
   buildLiquidSchemaPatch,
+  classifyEvidenceTaxonomy,
   computeAgenticScore,
   extractJsonLdSummary,
   inspectVariantParity,
@@ -189,4 +190,73 @@ test('cartspec CLI validates --min-score range cleanly with exit code 2', () => 
     assert.equal(res.status, 2);
     assert.ok(res.stderr.includes('invalid --min-score'));
   }
+});
+
+test('classifyEvidenceTaxonomy & computeAgenticScore distinguish contradictions, human-policy fallbacks, and missing fields', () => {
+  const baseInput = {
+    robots: {
+      bots: [
+        { agent: 'OAI-SearchBot', status: 'allowed' },
+        { agent: 'ChatGPT-User', status: 'allowed' },
+        { agent: 'PerplexityBot', status: 'allowed' },
+        { agent: 'Google-Extended', status: 'allowed' },
+      ],
+    },
+    jsonLd: {
+      organizationCount: 1,
+      productCount: 1,
+      hasOfferPrice: true,
+      hasGtinOrSku: true,
+      hasReturnPolicy: false,
+      hasShippingDetails: false,
+      hasAggregateRating: true,
+    },
+    catalog: { isShopifyProductsJson: true, sampledProducts: 1, summary: { averageAttributeScore: 80, missingBarcode: 0 } },
+    discovery: { sitemapPresent: true, llmsTxtPresent: true, ucpPresent: true, mcpPresent: false },
+  };
+
+  // Fixture 1: Machine-readable details disagree with /products.json (Contradiction + penalty)
+  const contradictionParity = { checkedProducts: 1, soldOutInStockMismatches: 1, priceMismatches: 1, notes: ['Drift'] };
+  const cleanParity = { checkedProducts: 1, soldOutInStockMismatches: 0, priceMismatches: 0, notes: [] };
+  const penalized = computeAgenticScore({
+    ...baseInput,
+    htmlSignals: { hasPolicyLinks: true, hasCanonical: true, hasMetaDescription: true },
+    parity: contradictionParity,
+  });
+  const unpenalized = computeAgenticScore({
+    ...baseInput,
+    htmlSignals: { hasPolicyLinks: true, hasCanonical: true, hasMetaDescription: true },
+    parity: cleanParity,
+  });
+  assert.equal(penalized.contradictionPenalty, 15);
+  assert.equal(unpenalized.contradictionPenalty, 0);
+  assert.equal(penalized.totalScore, unpenalized.totalScore - 15);
+
+  const taxContradiction = classifyEvidenceTaxonomy({
+    jsonLd: baseInput.jsonLd,
+    htmlSignals: { hasPolicyLinks: true },
+    parity: contradictionParity,
+    catalog: baseInput.catalog,
+  });
+  assert.equal(taxContradiction.contradictions.length, 2);
+
+  // Fixture 2: Machine-readable policy absent, human-readable policy present -> fallback bucket (NOT missing)
+  const taxFallback = classifyEvidenceTaxonomy({
+    jsonLd: baseInput.jsonLd,
+    htmlSignals: { hasPolicyLinks: true },
+    parity: cleanParity,
+    catalog: baseInput.catalog,
+  });
+  assert.equal(taxFallback.humanPolicyFallbacks.length, 2);
+  assert.equal(taxFallback.missingFields.length, 0);
+
+  // Fixture 3: Both machine-readable and human-readable policy absent -> missingFields bucket
+  const taxMissing = classifyEvidenceTaxonomy({
+    jsonLd: baseInput.jsonLd,
+    htmlSignals: { hasPolicyLinks: false },
+    parity: cleanParity,
+    catalog: baseInput.catalog,
+  });
+  assert.equal(taxMissing.humanPolicyFallbacks.length, 0);
+  assert.equal(taxMissing.missingFields.length, 2);
 });

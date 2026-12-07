@@ -53,7 +53,13 @@ async function main() {
     }
     if (report.parity && (report.parity.soldOutInStockMismatches > 0 || report.parity.priceMismatches > 0)) {
       console.log(
-        `\nOffer Parity Mismatches (vs /products.json): ${report.parity.soldOutInStockMismatches} sold-out InStock · ${report.parity.priceMismatches} price drift`,
+        `\nOffer Parity Mismatches (vs /products.json): ${report.parity.soldOutInStockMismatches} sold-out InStock · ${report.parity.priceMismatches} price drift (-${report.contradictionPenalty || 0} pts)`,
+      );
+    }
+    if (report.evidenceTaxonomy) {
+      const s = report.evidenceTaxonomy.summary;
+      console.log(
+        `\nAgent Evidence Taxonomy: ${s.verifiedCount} verified · ${s.contradictionCount} contradictions · ${s.fallbackCount} human-policy fallbacks · ${s.missingCount} missing`,
       );
     }
     console.log('\nTop Fixes:');

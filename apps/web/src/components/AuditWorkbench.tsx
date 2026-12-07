@@ -654,6 +654,60 @@ export function AuditWorkbench() {
                     </div>
                   ))}
                 </div>
+
+                {report.evidenceTaxonomy && (
+                  <div className="mt-5 rounded-xl border border-zinc-800 bg-zinc-950/70 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 pb-2.5">
+                      <span className="text-xs font-bold uppercase tracking-wider text-zinc-200">
+                        Agent Evidence Taxonomy
+                      </span>
+                      {typeof report.contradictionPenalty === 'number' && report.contradictionPenalty > 0 && (
+                        <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-red-300">
+                          -{report.contradictionPenalty} pts parity reconciliation penalty
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-3 grid gap-2.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
+                      {[
+                        {
+                          label: 'Verified Checkout Facts',
+                          items: report.evidenceTaxonomy.verifiedFacts,
+                          cls: 'border-emerald-500/25 bg-emerald-500/5 text-emerald-300',
+                        },
+                        {
+                          label: 'Contradictions (Reconcile)',
+                          items: report.evidenceTaxonomy.contradictions,
+                          cls: 'border-red-500/25 bg-red-500/5 text-red-300',
+                        },
+                        {
+                          label: 'Human Policy Only (Unknown)',
+                          items: report.evidenceTaxonomy.humanPolicyFallbacks,
+                          cls: 'border-amber-500/25 bg-amber-500/5 text-amber-300',
+                        },
+                        {
+                          label: 'Missing Fields',
+                          items: report.evidenceTaxonomy.missingFields,
+                          cls: 'border-zinc-800 bg-zinc-900/60 text-zinc-400',
+                        },
+                      ].map((bucket) => (
+                        <div key={bucket.label} className={`rounded-lg border p-2.5 ${bucket.cls}`}>
+                          <div className="font-mono text-[11px] font-bold uppercase">
+                            {bucket.label} ({bucket.items.length})
+                          </div>
+                          {bucket.items.length === 0 ? (
+                            <p className="mt-1.5 text-[11px] opacity-70">None detected</p>
+                          ) : (
+                            <ul className="mt-1.5 space-y-1 text-[11px] leading-snug">
+                              {bucket.items.map((item) => (
+                                <li key={item}>&bull; {item}</li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* AI Bot Robots Matrix */}

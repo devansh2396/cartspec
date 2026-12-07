@@ -4,6 +4,7 @@ export {
   analyzeShopifyCatalog,
   buildLiquidSchemaPatch,
   buildShopifyMetafieldCsv,
+  classifyEvidenceTaxonomy,
   computeAgenticScore,
   extractJsonLdSummary,
   inspectVariantParity,

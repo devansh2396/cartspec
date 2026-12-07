@@ -72,6 +72,19 @@ export interface PrioritizedFix {
   detail: string;
 }
 
+export interface EvidenceTaxonomy {
+  verifiedFacts: string[];
+  contradictions: string[];
+  humanPolicyFallbacks: string[];
+  missingFields: string[];
+  summary: {
+    verifiedCount: number;
+    contradictionCount: number;
+    fallbackCount: number;
+    missingCount: number;
+  };
+}
+
 export interface StoreAuditReport {
   domain: string;
   origin: string;
@@ -103,6 +116,8 @@ export interface StoreAuditReport {
     priceMismatches: number;
     notes: string[];
   };
+  contradictionPenalty?: number;
+  evidenceTaxonomy?: EvidenceTaxonomy;
   prioritizedFixes: PrioritizedFix[];
   liquidSchemaPatch: string;
 }

@@ -1,6 +1,7 @@
 import {
   analyzeShopifyCatalog,
   buildLiquidSchemaPatch,
+  classifyEvidenceTaxonomy,
   computeAgenticScore,
   extractJsonLdSummary,
   inspectVariantParity,
@@ -113,7 +114,8 @@ export async function auditStorefront(rawStoreUrl) {
     mcpPresent: mcpRes.ok && mcpRes.text.trim().startsWith('{'),
   };
 
-  const scoring = computeAgenticScore({ robots, jsonLd, catalog, discovery, htmlSignals });
+  const scoring = computeAgenticScore({ robots, jsonLd, catalog, discovery, htmlSignals, parity });
+  const evidenceTaxonomy = classifyEvidenceTaxonomy({ jsonLd, htmlSignals, parity, catalog });
 
   const prioritizedFixes = [];
   if (parity.soldOutInStockMismatches > 0 || parity.priceMismatches > 0) {
@@ -137,8 +139,9 @@ export async function auditStorefront(rawStoreUrl) {
     prioritizedFixes.push({
       severity: 'high',
       title: 'Add MerchantReturnPolicy & OfferShippingDetails JSON-LD',
-      detail:
-        'Shopping agents filter strictly on delivery windows and return windows before recommending products. Copy the generated Liquid JSON-LD patch below into your product template.',
+      detail: htmlSignals.hasPolicyLinks
+        ? 'Human-readable policy links exist on your storefront, but machine-readable JSON-LD policy fields are absent (marked as unknown fallback for agents). Paste the generated Liquid JSON-LD patch below.'
+        : 'Shopping agents filter strictly on delivery windows and return windows before recommending products. Copy the generated Liquid JSON-LD patch below into your product template.',
     });
   }
   if (catalog.isShopifyProductsJson && catalog.summary.missingBarcode > 0) {
@@ -181,6 +184,8 @@ export async function auditStorefront(rawStoreUrl) {
     discovery,
     htmlSignals,
     parity,
+    contradictionPenalty: scoring.contradictionPenalty,
+    evidenceTaxonomy,
     prioritizedFixes,
     liquidSchemaPatch: buildLiquidSchemaPatch(),
   };

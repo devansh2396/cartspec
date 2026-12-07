@@ -4,6 +4,7 @@ import type {
   BotAccessStatus,
   CatalogAudit,
   CatalogItemAudit,
+  EvidenceTaxonomy,
   JsonLdSummary,
   PrioritizedFix,
   RobotsSummary,
@@ -680,9 +681,73 @@ export async function auditStorefront(rawStoreUrl: string): Promise<StoreAuditRe
     (discovery.sitemapPresent ? 4 : 0) + (discovery.llmsTxtPresent ? 3 : 0) + (discovery.ucpPresent || discovery.mcpPresent ? 3 : 0);
   const storefrontPoints = (htmlSignals.hasCanonical ? 3 : 0) + (htmlSignals.hasMetaDescription ? 2 : 0);
 
-  const score = Math.min(100, botPoints + schemaPoints + policyPoints + catalogPoints + discoveryPoints + storefrontPoints);
+  const contradictionPenalty = Math.min(
+    15,
+    (parity.soldOutInStockMismatches > 0 ? 8 : 0) + (parity.priceMismatches > 0 ? 7 : 0),
+  );
+  const rawScore = botPoints + schemaPoints + policyPoints + catalogPoints + discoveryPoints + storefrontPoints;
+  const score = Math.max(0, Math.min(100, rawScore - contradictionPenalty));
   const grade: StoreAuditReport['grade'] =
     score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'F';
+
+  const verifiedFacts: string[] = [];
+  const contradictions: string[] = [];
+  const humanPolicyFallbacks: string[] = [];
+  const missingFields: string[] = [];
+
+  if (jsonLd.productCount > 0) {
+    if (parity.checkedProducts > 0 && parity.soldOutInStockMismatches === 0 && parity.priceMismatches === 0) {
+      verifiedFacts.push(`Offer price & availability match live /products.json (${parity.checkedProducts} PDP(s) verified)`);
+    } else if (jsonLd.hasOfferPrice && parity.priceMismatches === 0) {
+      verifiedFacts.push('Product & Offer price present in JSON-LD');
+    }
+  } else {
+    missingFields.push('Product / Offer JSON-LD schema');
+  }
+  if (parity.soldOutInStockMismatches > 0) {
+    contradictions.push(
+      `Sold-out InStock mismatch (${parity.soldOutInStockMismatches}): JSON-LD declares InStock while /products.json variants are sold out`,
+    );
+  }
+  if (parity.priceMismatches > 0) {
+    contradictions.push(
+      `Offer price drift (${parity.priceMismatches}): JSON-LD price disagrees with live /products.json variant price`,
+    );
+  }
+  if (jsonLd.hasReturnPolicy) {
+    verifiedFacts.push('MerchantReturnPolicy JSON-LD present');
+  } else if (htmlSignals.hasPolicyLinks) {
+    humanPolicyFallbacks.push('Return policy HTML link present, but MerchantReturnPolicy JSON-LD is absent (explicit unknown until parsed)');
+  } else {
+    missingFields.push('MerchantReturnPolicy (no JSON-LD or HTML policy link detected)');
+  }
+  if (jsonLd.hasShippingDetails) {
+    verifiedFacts.push('OfferShippingDetails JSON-LD present');
+  } else if (htmlSignals.hasPolicyLinks) {
+    humanPolicyFallbacks.push('Shipping/policy HTML reference present, but OfferShippingDetails JSON-LD is absent (fallback required)');
+  } else {
+    missingFields.push('OfferShippingDetails (no JSON-LD or HTML shipping reference detected)');
+  }
+  if (jsonLd.hasGtinOrSku) {
+    verifiedFacts.push('Product SKU / GTIN identifier present in JSON-LD');
+  } else if (catalog.isShopifyProductsJson && catalog.summary.missingBarcode > 0) {
+    missingFields.push(`GTIN / UPC barcodes missing on ${catalog.summary.missingBarcode} sampled SKU(s)`);
+  } else {
+    missingFields.push('Product SKU / GTIN identifier');
+  }
+
+  const evidenceTaxonomy: EvidenceTaxonomy = {
+    verifiedFacts,
+    contradictions,
+    humanPolicyFallbacks,
+    missingFields,
+    summary: {
+      verifiedCount: verifiedFacts.length,
+      contradictionCount: contradictions.length,
+      fallbackCount: humanPolicyFallbacks.length,
+      missingCount: missingFields.length,
+    },
+  };
 
   const breakdown: ScoreBreakdownItem[] = [
     { key: 'bots', label: 'AI Shopping Bot Access (robots.txt)', score: botPoints, max: 20 },
@@ -715,8 +780,9 @@ export async function auditStorefront(rawStoreUrl: string): Promise<StoreAuditRe
     prioritizedFixes.push({
       severity: 'high',
       title: 'Add MerchantReturnPolicy & OfferShippingDetails JSON-LD',
-      detail:
-        'Shopping agents filter strictly on delivery speeds and return windows before citing SKUs. Paste the generated Liquid JSON-LD patch into your product template.',
+      detail: htmlSignals.hasPolicyLinks
+        ? 'Human-readable policy links exist on your storefront, but machine-readable JSON-LD policy fields are absent (marked as unknown fallback for agents). Paste the generated Liquid JSON-LD patch into your product template.'
+        : 'Shopping agents filter strictly on delivery speeds and return windows before citing SKUs. Paste the generated Liquid JSON-LD patch into your product template.',
     });
   }
   if (catalog.isShopifyProductsJson && catalog.summary.missingBarcode > 0) {
@@ -757,6 +823,8 @@ export async function auditStorefront(rawStoreUrl: string): Promise<StoreAuditRe
     discovery,
     htmlSignals,
     parity,
+    contradictionPenalty,
+    evidenceTaxonomy,
     prioritizedFixes,
     liquidSchemaPatch: buildLiquidSchemaPatch(),
   };
