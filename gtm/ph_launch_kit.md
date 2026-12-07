@@ -18,7 +18,7 @@ We built **CartSpec** (`https://cartspec.vespori.com`) after auditing **52 live 
 
 What you can run right now with **$0 / no signup**:
 1. **5-Second Live Auditor:** Paste any storefront URL at `https://cartspec.vespori.com` to inspect 7 AI crawlers (`robots.txt`), rendered `Offer` availability/price parity vs `/products.json`, and download a ready-to-import Shopify Metafield CSV + Liquid JSON-LD snippet.
-2. **MIT CLI, AI Agent Skill & GitHub Action (`v0.1.1`):** Run `npx cartspec audit allbirds.com` locally, drop `skills/cartspec-shopify-audit/SKILL.md` into Claude Code / Cursor / Codex, or gate theme PRs via `devansh2396/cartspec@v0.1.1`.
+2. **MIT CLI, AI Agent Skill & GitHub Action (`v0.1.2`):** Run `npx cartspec audit allbirds.com --min-score 80` in CI to fail builds on broken schema, drop `skills/cartspec-shopify-audit/SKILL.md` into Claude Code / Cursor / Codex, or gate theme PRs via `devansh2396/cartspec@v0.1.2`.
 3. **1-Click Shopify OAuth Enrichment + Rollback:** Connects via Shopify Admin GraphQL `2025-10` (`expiring=1` tokens), extracts strictly verifiable product attributes into isolated `cartspec.*` metafields, and supports 1-click full rollback (`metafieldsDelete`).
 
 Live 52-brand leaderboard: `https://cartspec.vespori.com/benchmark`

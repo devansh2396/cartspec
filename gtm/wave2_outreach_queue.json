@@ -1,0 +1,67 @@
+[
+  {
+    "id": "wave2-01-nathaniaputrii",
+    "status": "sent",
+    "optedOut": false,
+    "githubLogin": "NathaniaPutrii",
+    "companyOrRepo": "NathaniaPutrii/shopify-liquid-kit",
+    "toEmail": "hsansaed13@outlook.com",
+    "homepage": "https://github.com/NathaniaPutrii/shopify-liquid-kit",
+    "subject": "Your shopify-liquid-kit AEO checks + our 52-store benchmark",
+    "body": "Hi Nathania, came across your shopify-liquid-kit repo and really liked how practical the 80+ Liquid checks and paste-in snippets are for AEO and GEO inside Claude Code.\n\nWe just benchmarked 52 live DTC storefronts (45 on Shopify) at https://cartspec.vespori.com/benchmark and saw the exact same theme gaps show up in production.\n\n83% of sampled brands omitted MerchantReturnPolicy JSON-LD and 88% missed OfferShippingDetails even while promising free returns on the page.\n\nSince you are actively building around Shopify theme GEO checks, would love your candid developer take on our MIT CLI (npx cartspec audit allbirds.com). If Shopify schema benchmarks aren't relevant right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com",
+    "sentAt": "2026-12-06T09:07:13.983Z",
+    "messageId": "<0e341b8e-1b4b-4bd3-9941-0236dfb61d90@vespori.com>"
+  },
+  {
+    "id": "wave2-02-exalt24",
+    "status": "sent",
+    "optedOut": false,
+    "githubLogin": "Exalt24",
+    "companyOrRepo": "Exalt24/shopify-theme-lab",
+    "toEmail": "danielalexiscruz.pro@gmail.com",
+    "homepage": "https://dacruz.vercel.app",
+    "subject": "Dawn theme diagnostics in your shopify-theme-lab",
+    "body": "Hi Daniel, nice work documenting actual measured performance diagnostics alongside your Dawn Liquid customizations in shopify-theme-lab.\n\nWhile building client stores on Dawn, we noticed themes frequently emit schema.org/InStock in Product JSON-LD even when every variant in /products.json is sold out, alongside missing MerchantReturnPolicy and OfferShippingDetails blocks.\n\nWe built a free 5-second storefront auditor and MIT CLI called CartSpec (https://cartspec.vespori.com) that checks JSON-LD parity against /products.json and generates ready-to-paste Liquid snippets.\n\nThought it could be a quick pre-handoff sanity check for your freelance Shopify builds via npx cartspec audit <domain>. If schema QA isn't on your plate right now, no worries at all, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com",
+    "sentAt": "2026-12-06T09:07:22.903Z",
+    "messageId": "<52834b2a-3a70-403e-8416-6749320549bf@vespori.com>"
+  },
+  {
+    "id": "wave2-03-eshkirenokcode",
+    "status": "sent",
+    "optedOut": false,
+    "githubLogin": "EshkirenokCode",
+    "companyOrRepo": "EshkirenokCode/FIELDWORK",
+    "toEmail": "ilja.gulewsky21@gmail.com",
+    "homepage": "https://gulevskii.dev/",
+    "subject": "Clean Shopify OS 2.0 architecture in FIELDWORK",
+    "body": "Hi Ilia, really liked how modular your Liquid sections and zero-framework storefront architecture look in FIELDWORK.\n\nAcross 45 Shopify stores we just audited in a 52-brand study (https://cartspec.vespori.com/benchmark), 87% missed variant GTIN barcodes and 83% omitted return policy JSON-LD, which silently hurts visibility in Google Merchant Center and ChatGPT Shopping.\n\nWe shipped a zero-dependency MIT CLI and 5-second web auditor at https://cartspec.vespori.com that catches Offer availability/price mismatches and exports a paste-ready Liquid patch.\n\nFigured it might be useful to run against your OS 2.0 dev stores with npx cartspec audit <domain>. If Shopify theme QA isn't a focus right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com",
+    "sentAt": "2026-12-06T09:07:28.005Z",
+    "messageId": "<7af77ca7-1f11-4dd7-b7d5-1a1c2da3085b@vespori.com>"
+  },
+  {
+    "id": "wave2-04-coastalroots",
+    "status": "sent",
+    "optedOut": false,
+    "githubLogin": "CoastalRootsFurniture",
+    "companyOrRepo": "CoastalRootsFurniture/gallery",
+    "toEmail": "shane@coastalrootsfurniture.ca",
+    "homepage": "https://github.com/CoastalRootsFurniture/gallery",
+    "subject": "Quick AI shopping check for Shopify product catalogs",
+    "body": "Hi Shane, saw your CoastalRootsFurniture gallery repo automating image sync into Shopify and loved the practical DIY workflow.\n\nWhile benchmarking 45 live Shopify stores for AI shopping readiness (ChatGPT Shopping, Perplexity, Google Merchant Center), we found 87% missed variant barcodes and 88% lacked OfferShippingDetails shipping markup, especially on furniture and high-AOV catalogs.\n\nWe built a free 5-second checker at https://cartspec.vespori.com (zero signup) that scans any public Shopify store and gives a copy-paste Liquid schema snippet plus Shopify Metafield CSV.\n\nThought it could be helpful for Coastal Roots if you want a quick read on how AI shopping crawlers see your product pages. If this isn't on your radar right now, no worries at all, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com",
+    "sentAt": "2026-12-07T04:33:32.361Z",
+    "messageId": "<452cb1e0-9d0c-483c-86a7-f2565a62f565@vespori.com>"
+  },
+  {
+    "id": "wave2-05-zahiraii",
+    "status": "sent",
+    "optedOut": false,
+    "githubLogin": "zahiraIi",
+    "companyOrRepo": "zahiraIi/storefront",
+    "toEmail": "zahir.ali986@gmail.com",
+    "homepage": "https://www.zahiral1.com/",
+    "subject": "Claude Code + Shopify CLI storefront guardrails",
+    "body": "Hi Zahir, liked your approach in zahiraIi/storefront setting up focused context files for building Shopify storefronts cleanly with Claude Code and Shopify CLI.\n\nTo catch catalog and AI-search regressions before deploy, we just open-sourced CartSpec (https://cartspec.vespori.com), an MIT CLI and GitHub Action that checks Shopify stores for OAI-SearchBot access, variant availability parity, and MerchantReturnPolicy JSON-LD.\n\nAcross 52 live DTC brands we tested (45 on Shopify), 83% failed return policy markup and 88% failed shipping SLA markup.\n\nSince you are refining an AI-assisted Shopify CLI workflow, thought npx cartspec audit <domain> --json could slot right in as a deterministic post-build check. If this doesn't fit what you're shipping right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com",
+    "sentAt": "2026-12-07T04:33:37.517Z",
+    "messageId": "<2b012989-5663-431e-bfd2-a322d63f9e9d@vespori.com>"
+  }
+]

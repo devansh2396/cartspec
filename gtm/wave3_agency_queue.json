@@ -1,0 +1,112 @@
+[
+  {
+    "id": "wave3-01-gabrielmanukyan",
+    "status": "ready_for_wave3",
+    "optedOut": false,
+    "githubLogin": "gabrielmanukyan",
+    "companyOrRepo": "gabrielmanukyan/gabrielmanukyan (Emarkable B.V.)",
+    "toEmail": "gabrielmanchmail@gmail.com",
+    "homepage": "https://github.com/gabrielmanukyan/gabrielmanukyan",
+    "subject": "Quick AI shopping QA check for Emarkable Shopify Plus builds",
+    "body": "Hi Gabriel, came across your Shopify Plus work at Emarkable across OS 2.0 Liquid, Shopify Markets, and Flow performance.\n\nWhen we audited 52 live DTC stores (45 on Shopify) at https://cartspec.vespori.com/benchmark, 83% were missing MerchantReturnPolicy JSON-LD and 88% missed OfferShippingDetails even on polished Plus storefronts.\n\nWe built CartSpec (https://cartspec.vespori.com) as a 5-second storefront auditor, MIT CLI (npx cartspec audit <domain>), and batch Shopify enrichment tool designed for multi-store agency QA.\n\nThought it could save your team manual schema checks before Markets or Plus launches. If client schema QA isn't on your plate right now, no worries at all, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com"
+  },
+  {
+    "id": "wave3-02-hole1990",
+    "status": "ready_for_wave3",
+    "optedOut": false,
+    "githubLogin": "hole1990",
+    "companyOrRepo": "hole1990/shopify-plus-ecommerce-qa-and-api-suite",
+    "toEmail": "holevishal99@gmail.com",
+    "homepage": "https://www.linkedin.com/in/vishal-hole-109993135",
+    "subject": "Shopify Plus multi-storefront QA + Offer parity check",
+    "body": "Hi Vishal, great work building out your open Shopify Plus multi-storefront QA and API test suite.\n\nOne silent bug we kept catching across 45 Shopify stores in our recent benchmark (https://cartspec.vespori.com/benchmark) is theme JSON-LD outputting schema.org/InStock when every variant in /products.json is sold out, plus 83% omitting MerchantReturnPolicy markup.\n\nWe open-sourced CartSpec (https://cartspec.vespori.com) as a zero-dependency MIT CLI and GitHub Action that checks Offer parity and AI shopping readiness in CI via npx cartspec audit <domain> --json.\n\nSince your suite already automates Shopify Plus QA across storefronts, figured it might slot cleanly into your pipeline. If this isn't relevant right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com"
+  },
+  {
+    "id": "wave3-03-nikocartin",
+    "status": "ready_for_wave3",
+    "optedOut": false,
+    "githubLogin": "NikoCartin",
+    "companyOrRepo": "NikoCartin/NikoCartin.github.io (Echelon Fitness)",
+    "toEmail": "nicolascartinreyes@gmail.com",
+    "homepage": "https://nikocartin.github.io",
+    "subject": "Shopify Plus SEO & ChatGPT Shopping parity check",
+    "body": "Hi Nicolas, noticed your Shopify Plus e-commerce, SEO, and CRO background across high-AOV storefronts.\n\nAcross 52 live DTC brands we audited this month (https://cartspec.vespori.com/benchmark), 87% of Shopify catalogs missed variant GTIN barcodes and 88% omitted OfferShippingDetails JSON-LD, which silently filters SKUs out of Google AI Mode and ChatGPT Shopping.\n\nWe built a free 5-second checker and MIT CLI called CartSpec (https://cartspec.vespori.com) that inspects robots.txt AI crawler rules, Offer parity vs /products.json, and generates paste-ready Liquid patches.\n\nHappy to run a quick check on any storefront you manage or you can test locally with npx cartspec audit allbirds.com. If AI search readiness isn't a focus right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com"
+  },
+  {
+    "id": "wave3-04-imyin",
+    "status": "ready_for_wave3",
+    "optedOut": false,
+    "githubLogin": "IMYin",
+    "companyOrRepo": "IMYin/shopify-non-plus-consent-kit",
+    "toEmail": "yinlife777@gmail.com",
+    "homepage": "https://yijijournal.com/",
+    "subject": "Your Shopify JSON schemas + MerchantReturnPolicy parity",
+    "body": "Hi, really liked how clean and focused your shopify-non-plus-consent-kit repo is with zero-bloat JSON schemas and Liquid cart drawer snippets.\n\nWe noticed the exact same pattern when auditing 45 Shopify stores for AI shopping readiness: 83% omitted MerchantReturnPolicy JSON-LD and 88% omitted OfferShippingDetails even when policies existed on their site.\n\nSo we built CartSpec (https://cartspec.vespori.com), a zero-dependency MIT CLI and 5-second web auditor that outputs a single copy-paste Liquid JSON-LD patch alongside a Shopify Metafield CSV.\n\nThought it might pair nicely with your Shopify JSON compliance work via npx cartspec audit <domain>. If this isn't on your roadmap right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com"
+  },
+  {
+    "id": "wave3-05-alinadev252",
+    "status": "ready_for_wave3",
+    "optedOut": false,
+    "githubLogin": "AlinaDev252",
+    "companyOrRepo": "AlinaDev252/verdel-wholesale-tiers",
+    "toEmail": "costachealina25@gmail.com",
+    "homepage": "https://alina-goiea.com",
+    "subject": "Clean non-Plus Liquid + Functions work in verdel-wholesale-tiers",
+    "body": "Hi Alina, liked your practical implementation in verdel-wholesale-tiers handling Shopify wholesale price tiers natively in Liquid and Functions.\n\nWhen we audited 45 live Shopify stores for Google Merchant Center and ChatGPT Shopping readiness (https://cartspec.vespori.com/benchmark), we saw custom Liquid price changes often leave stale Offer prices or missing MerchantReturnPolicy markup in Product JSON-LD.\n\nWe shipped a free MIT CLI and web auditor called CartSpec (https://cartspec.vespori.com) that checks live HTML JSON-LD price/availability parity against /products.json in 5 seconds.\n\nFigured it could be a handy client-store check before launch via npx cartspec audit <domain>. If store schema QA isn't a priority right now, no worries at all, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com"
+  },
+  {
+    "id": "wave3-06-bacan25",
+    "status": "ready_for_wave3",
+    "optedOut": false,
+    "githubLogin": "bacan25",
+    "companyOrRepo": "bacan25/shopify-tcg-platform-case-study",
+    "toEmail": "gonzalezmiguel2000@gmail.com",
+    "homepage": "https://github.com/bacan25/shopify-tcg-platform-case-study",
+    "subject": "Your Shopify TCG Liquid + pricing pipeline case study",
+    "body": "Hi Miguel, enjoyed reading through your Shopify TCG platform case study connecting custom pricing pipelines, embedded apps, and Liquid storefronts.\n\nOne edge case we ran into across 45 Shopify stores in our 52-brand audit (https://cartspec.vespori.com/benchmark) is custom pricing apps drifting from theme Product JSON-LD Offers or missing variant GTIN barcodes (87% missed them).\n\nWe built CartSpec (https://cartspec.vespori.com), a zero-dependency MIT CLI and 1-click Admin GraphQL metafield optimizer that checks live Offer parity and writes strictly inside a reversible cartspec namespace.\n\nThought it could be useful on client builds with npx cartspec audit <domain>. If this isn't relevant right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com"
+  },
+  {
+    "id": "wave3-07-denislistiadi",
+    "status": "ready_for_wave3",
+    "optedOut": false,
+    "githubLogin": "denislistiadi",
+    "companyOrRepo": "denislistiadi/atelier-noir-fashion",
+    "toEmail": "denislistiadi24@gmail.com",
+    "homepage": "https://denislistiadi.my.id",
+    "subject": "Zero-app Liquid craft in atelier-noir-fashion",
+    "body": "Hi Denis, really appreciate the zero-app-dependency approach in your atelier-noir-fashion Shopify OS 2.0 build.\n\nAcross 52 live DTC stores we benchmarked (https://cartspec.vespori.com/benchmark), even polished Liquid themes quietly missed MerchantReturnPolicy JSON-LD (83%) and OfferShippingDetails (88%), forcing merchants to pay $50+/mo for bloated SEO apps.\n\nWe shipped a free MIT tool called CartSpec (https://cartspec.vespori.com) that audits any Shopify storefront in 5 seconds and generates clean, paste-ready Liquid JSON-LD snippets with zero app script bloat.\n\nThought it fits right alongside your lightweight Liquid philosophy via npx cartspec audit <domain>. If schema markup isn't a focus right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com"
+  },
+  {
+    "id": "wave3-08-ahmeetkal",
+    "status": "ready_for_wave3",
+    "optedOut": false,
+    "githubLogin": "ahmeetkal",
+    "companyOrRepo": "ahmeetkal/shopify-liquid-snippets",
+    "toEmail": "kal.ahmet@outlook.com",
+    "homepage": "https://github.com/ahmeetkal/shopify-liquid-snippets",
+    "subject": "Lightweight Liquid snippets + AI shopping JSON-LD",
+    "body": "Hi Ahmet, liked your shopify-liquid-snippets collection keeping Shopify storefronts fast without heavy third-party apps.\n\nIn our 52-brand live DTC audit (45 on Shopify) at https://cartspec.vespori.com/benchmark, 83% of stores omitted MerchantReturnPolicy JSON-LD and 88% omitted OfferShippingDetails, hurting Google Merchant Center and ChatGPT Shopping visibility.\n\nWe open-sourced CartSpec (https://cartspec.vespori.com) as a free MIT CLI and web auditor that inspects any store and generates drop-in Liquid JSON-LD snippets you control directly in the theme.\n\nWould love any candid feedback if you try npx cartspec audit allbirds.com or inspect client stores with it. If this isn't on your radar right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com"
+  },
+  {
+    "id": "wave3-09-heybilal",
+    "status": "ready_for_wave3",
+    "optedOut": false,
+    "githubLogin": "hey-bilal",
+    "companyOrRepo": "hey-bilal/shopify-size-guide-modal-liquid",
+    "toEmail": "buildwithgoofy@gmail.com",
+    "homepage": "https://github.com/hey-bilal/shopify-size-guide-modal-liquid",
+    "subject": "Apparel Shopify OS 2.0 Liquid + MerchantReturnPolicy check",
+    "body": "Hi Bilal, clean zero-app engineering in shopify-size-guide-modal-liquid for Shopify apparel stores.\n\nWhile auditing 52 DTC brands (heavy on fashion and apparel) at https://cartspec.vespori.com/benchmark, we found 83% missed MerchantReturnPolicy JSON-LD and 88% missed OfferShippingDetails even when size and return policies were clear in the UI.\n\nWe built a free 5-second checker and MIT CLI at https://cartspec.vespori.com that audits AI shopping agent readiness and exports clean Liquid schema patches without installing heavy frontend scripts.\n\nThought it could be useful on the apparel stores you build for via npx cartspec audit <domain>. If this isn't relevant right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com"
+  },
+  {
+    "id": "wave3-10-mkaku2400",
+    "status": "ready_for_wave3",
+    "optedOut": false,
+    "githubLogin": "mkaku2400-lang",
+    "companyOrRepo": "mkaku2400-lang/shopify-ai-store-assistant",
+    "toEmail": "mkaku2400@gmail.com",
+    "homepage": "https://github.com/mkaku2400-lang/shopify-ai-store-assistant",
+    "subject": "Your shopify-ai-store-assistant + live catalog readiness",
+    "body": "Hi, saw your shopify-ai-store-assistant repo pulling live Shopify catalog data for AI customer Q&A.\n\nWhen external AI shopping agents like ChatGPT Shopping and Perplexity inspect public Shopify stores, we found 87% miss variant GTIN barcodes and 83% miss MerchantReturnPolicy JSON-LD in our 52-brand audit (https://cartspec.vespori.com/benchmark).\n\nWe built CartSpec (https://cartspec.vespori.com), a zero-dependency MIT CLI and 1-click Shopify metafield optimizer that audits storefront crawler access, Offer parity, and structured product data.\n\nSince you are building AI tooling around live Shopify catalogs, thought npx cartspec audit allbirds.com --json might be a helpful benchmark companion. If not relevant right now, just say skip and I won't follow up.\n\nDevansh\nCartSpec / devansh@vespori.com"
+  }
+]

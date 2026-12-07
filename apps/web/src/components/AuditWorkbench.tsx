@@ -488,6 +488,24 @@ export function AuditWorkbench() {
                       {copiedShare ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
                       {copiedShare ? 'Share Link Copied' : 'Copy Shareable Audit URL'}
                     </button>
+                    <a
+                      href={`https://x.com/intent/tweet?text=${encodeURIComponent(`${report.domain} scored ${report.score}/100 (Grade ${report.grade}) on CartSpec — live Google Merchant Center & AI shopping schema check:`)}&url=${encodeURIComponent(`${SITE_URL}/?store=${encodeURIComponent(report.domain)}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => captureEvent('cartspec_shared_x', { domain: report.domain, score: report.score })}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-emerald-500/60"
+                    >
+                      Share on X
+                    </a>
+                    <a
+                      href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${SITE_URL}/?store=${encodeURIComponent(report.domain)}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => captureEvent('cartspec_shared_linkedin', { domain: report.domain, score: report.score })}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-emerald-500/60"
+                    >
+                      Share on LinkedIn
+                    </a>
                     <button
                       type="button"
                       onClick={handleCopyBadgeMarkdown}

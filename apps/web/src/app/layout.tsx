@@ -105,7 +105,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="border-t border-zinc-800/80 bg-surface py-10 text-xs text-zinc-400">
           <div className="mx-auto flex max-w-6xl flex-col justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6">
             <div>
-              <div className="font-semibold text-white">CartSpec &bull; Agentic Commerce Readiness</div>
+              <div className="flex items-center gap-2 font-semibold text-white">
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-zinc-950 border border-zinc-700">
+                  <svg viewBox="0 0 120 120" width="13" height="13" fill="none" aria-hidden="true">
+                    <path d="M99 14 L42 14 L18 38 L18 47 L40 69 L44 69 L62 51 L49 51 L39.5 41.5 L49 32 L81 32 Z" fill="#10B981" />
+                    <path d="M21 106 L78 106 L102 82 L102 73 L80 51 L76 51 L58 69 L71 69 L80.5 78.5 L71 88 L39 88 Z" fill="#F8FAFC" />
+                  </svg>
+                </span>
+                <span>CartSpec by ShipCraft Labs &bull; Agentic Commerce Readiness</span>
+              </div>
               <p className="mt-1 text-zinc-500">
                 Inspects public robots.txt, JSON-LD schema, Shopify /products.json catalogs, and UCP discovery endpoints.
               </p>

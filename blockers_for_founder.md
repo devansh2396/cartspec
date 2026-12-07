@@ -1,10 +1,12 @@
 # CartSpec (`cartspec`) — Founder Access & Next Gates
 
-**Updated:** `2026-12-05T13:42:00Z` (`19:12 IST`)  
+**Updated:** `2026-12-06T06:28:00Z` (`11:58 IST`)  
 **Spend:** `$0.00` (`cartspec.vespori.com` subdomain on owned `vespori.com`)  
-**Live Endpoints:** [`https://cartspec.vespori.com/`](https://cartspec.vespori.com/) · [`devansh2396/cartspec`](https://github.com/devansh2396/cartspec) (`prj_MPIv5jcLQrwwnlfhmPtyaeGLtUCO`, commit `0ca39ac`)
+**Live Endpoints:** [`https://cartspec.vespori.com/`](https://cartspec.vespori.com/) · [`devansh2396/cartspec`](https://github.com/devansh2396/cartspec) (`prj_MPIv5jcLQrwwnlfhmPtyaeGLtUCO`, commit `06a619b`)
 
 ## Completed & Verified End-to-End
+- ✅ **CartSpec YouTube Short + 16:9 Demo LIVE & Automation Ready (`ShipCraft Labs`):** Connected Zapier YouTube to **`ShipCraft Labs`** (`@shipcraftlabs`, `UCPXIbepHOTU55LQQ-UBwy-A`, connection `0268ca6f-78a0-8f88-acef-abc00ccc60b7`) as default and published [`https://www.youtube.com/shorts/ydCAGpSwzms`](https://www.youtube.com/shorts/ydCAGpSwzms) (`HTTP 200`) plus [`https://www.youtube.com/watch?v=2KWYHt1HDRM`](https://www.youtube.com/watch?v=2KWYHt1HDRM) (`HTTP 200`, `public`, `not made for kids`). Added official YouTube Data API v3 resumable uploader at `studio/scripts/upload_youtube.mjs`.
+- ✅ **`hello@vespori.com` Migadu SMTP Verified (`SPF/DKIM/DMARC PASS`), `5/5` Wave-1 Sent & `5` Wave-2 Staged:** Reset `hello@vespori.com` mailbox password via Migadu API (`HTTP 200`), saved to git-isolated `/Users/dev/.config/incubator-studio/vespori_smtp.env` (`chmod 600`), verified `spf=pass`, `dkim=pass`, `dmarc=pass`, completed all **`5/5`** Wave-1 bespoke sends (`gtm/outreach_log.json`), built quota-safe `studio/scripts/dispatch_outreach_queue.mjs`, staged `5` Wave-2 Shopify builders (`gtm/wave2_outreach_queue.json`, `--dry-run` passed), and scheduled daily `10:00 IST` signal + outreach daemon (`task-8689`) plus Dec 8 `13:35 IST` PH launch trigger (`task-8690`).
 - ✅ **Bottom-of-Funnel `/compare` SEO/GEO Hub (`0ca39ac` Live):** Published `/compare` plus 3 verified comparison pages (`/compare/schema-app`, `/compare/datafeedwatch`, `/compare/screaming-frog`), bringing `/sitemap.xml` to `65` URLs and pushed live to IndexNow (`HTTP 200`).
 - ✅ **AlternativeTo & DevHunt (`$0` Free Listings):** Submitted [CartSpec on AlternativeTo](https://alternativeto.net/software/cartspec/) (`@futurewealth` / `futurewealth.ailab@gmail.com`) and [CartSpec on DevHunt](https://devhunt.org/tool/cartspec) (`@futurewealth_7d2037` / `futurewealth.ailab@gmail.com`, logo + 52-brand screenshot + Maker first comment live).
 - ✅ **Merchant Center Variant Parity & Complete Liquid Patch (`ab75e66` Live):** Added Shopify `/products.json` vs rendered JSON-LD `Offer` availability (`InStock` on sold-out SKU) and price parity detection (`report.parity`), plus `OfferShippingDetails` alongside `MerchantReturnPolicy` in the 1-click Liquid Schema patch.
@@ -20,16 +22,8 @@
   - **X (`@shipcraftlabs`):** Pinned 20s Demo Video [status/2129181258932773139](https://x.com/shipcraftlabs/status/2129181258932773139) + Benchmark Chart [status/2129165545882939709](https://x.com/shipcraftlabs/status/2129165545882939709) + 3 value replies
 - **npm + GitHub Marketplace Action (`$0`):** [`cartspec@0.1.0`](https://www.npmjs.com/package/cartspec), [`devansh2396/cartspec` `v0.1.0`](https://github.com/devansh2396/cartspec/releases/tag/v0.1.0), and **live GitHub Marketplace listing** ([`CartSpec Agentic Storefront Audit`](https://github.com/marketplace/actions/cartspec-agentic-storefront-audit))
 
-## Exact Quick Human Unblocks (Only Genuine File-Picker / Mailbox / Optional Gates)
-1. **Drop `cartspec-short-9x16.mp4` into the Open YouTube Studio Modal (`30 sec`, `$0`):**
-   - Upload dialog is open on `ShipCraft Labs` (`studio.youtube.com/channel/UCPXIbepHOTU55LQQ-UBwy-A`).
-   - Select file: `/Users/dev/Antigravity/Incubator/ventures/cartspec/gtm/social_assets/cartspec-short-9x16.mp4` (`723 KB`, `1080x1920`).
-   - Title: `We Audited 52 Top Shopify Stores for ChatGPT Shopping (83% Failed) #shorts` -> **No, it's not made for kids** -> **Public** -> **Publish**.
-2. **Verify `hello@vespori.com` Migadu Mailbox Password in [vespori_smtp.env](file:///Users/dev/.config/incubator-studio/vespori_smtp.env) (`30 sec`, `$0`):**
-   - `hello@vespori.com` is confirmed active (`is_active: true`, `may_send: true`), and [vespori_smtp.env](file:///Users/dev/.config/incubator-studio/vespori_smtp.env) has `SMTP_PASS` filled, but `smtp.migadu.com:465` returned `454 4.7.0 temporary authentication failure: please try again later` (typical when pasting the Migadu Admin Console password instead of the per-mailbox password).
-   - In Migadu Admin (`vespori.com` -> **Mailboxes** -> `hello` -> **Password**), confirm/reset the `hello@vespori.com` mailbox password and update `SMTP_PASS=` in `/Users/dev/.config/incubator-studio/vespori_smtp.env`. All `5` bespoke outreach emails are already queued and `INV-01`/`INV-02` dry-run verified in `gtm/wave1_outreach_queue.json`.
-3. **Optional — Dev.to Appeal (`https://dev.to/appeal`) & LinkedIn Monthly Page Invites (`2 min`):**
-   - Dev.to `@shipcraftlabs` (`403`) is appealed separately (canonical benchmark is already live on Medium).
-   - Invite targeted Shopify/e-commerce contacts to follow `ShipCraft Labs` (`145544195`) to unlock LinkedIn Page Newsletters.
-4. **Passive / Future Tier-3 Gates:**
+## Exact Quick Human Unblocks (Optional Only — Zero Blocking Gates Left)
+1. **Optional — Dev.to Appeal (`https://dev.to/appeal`, `2 min`):**
+   - Dev.to `@shipcraftlabs` (`403`) is appealed separately (canonical benchmark is already live on Medium). *(Per `INV-13` privacy amendment, never use personal LinkedIn `"Invite connections to follow"` — grow `ShipCraft Labs` strictly via brand-authored posts/comments.)*
+2. **Passive / Future Tier-3 Gates:**
    - Defer `$19` Shopify App Store developer registration fee until Stage-1/Stage-2 merchant pull warrants public App Store listing.
