@@ -16,13 +16,16 @@ export async function POST(request: Request) {
     if (raw.length > 4096) {
       return NextResponse.json({ error: 'Payload too large.' }, { status: 413 });
     }
-    const body = JSON.parse(raw) as { url?: string; internal?: boolean; fresh?: boolean };
+    const body = JSON.parse(raw) as { url?: string; internal?: boolean; studioTest?: boolean; fresh?: boolean };
     const target = String(body?.url || '').trim();
     if (!target) {
       return NextResponse.json({ error: 'Please provide a store domain or URL.' }, { status: 400 });
     }
 
-    const isInternal = Boolean(body?.internal) || request.headers.get('x-cartspec-internal') === '1';
+    const isInternal =
+      Boolean(body?.internal) ||
+      Boolean(body?.studioTest) ||
+      request.headers.get('x-cartspec-internal') === '1';
     if (!isInternal) {
       const rateCheck = auditIpLimiter.check(extractClientIp(request));
       if (!rateCheck.allowed) {

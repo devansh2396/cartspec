@@ -43,7 +43,7 @@ jobs:
   cartspec:
     runs-on: ubuntu-latest
     steps:
-      - uses: devansh2396/cartspec@v0.1.2
+      - uses: devansh2396/cartspec@v0.1.3
         with:
           store: allbirds.com
           min_score: 70
